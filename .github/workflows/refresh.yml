@@ -1,0 +1,72 @@
+# Rebuilds Rackfinder's data from the official sources once a month (and whenever you press "Run workflow"),
+# then publishes the site to Cloudflare Pages. Free for public repositories on GitHub.
+# The repository holds the app and Washington's base data; every city's data is rebuilt fresh on each run and
+# goes straight to Cloudflare, so the repository stays small. A region whose build fails keeps last month's data
+# (the publish step copies it from the live site); check the run's log.
+# Repository secrets to add (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   a Cloudflare API token with "Cloudflare Pages: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID
+#   MAPILLARY_TOKEN        optional: your Mapillary client token, for lane arrows from street photos
+# Repository variable (same page, Variables tab):
+#   PAGES_PROJECT          the name of your Cloudflare Pages project
+#   SITE_URL               your site's address, e.g. https://rackfinder.pages.dev
+name: Refresh Rackfinder data
+on:
+  schedule:
+    - cron: "17 7 3 * *"        # 3rd of every month, 07:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        region: [dc, nyc, chicago, boston, philadelphia, sfbay, seattle, portland, losangeles, minneapolis, denver, pittsburgh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install osmium
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Build ${{ matrix.region }}
+        env:
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+          RF_WORK: ${{ runner.temp }}/rf
+        run: bash tools/refresh_region.sh ${{ matrix.region }} .
+      - name: Keep the result
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-${{ matrix.region }}
+          path: |
+            ${{ matrix.region == 'dc' && '*.json' || format('regions/{0}', matrix.region) }}
+            ${{ matrix.region == 'dc' && 'tiles' || format('regions/{0}', matrix.region) }}
+          retention-days: 3
+  publish:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/data
+      - name: Put the new data in place
+        run: |
+          for d in ${{ runner.temp }}/data/data-*; do
+            [ -d "$d" ] || continue
+            id="${d##*/data-}"
+            if [ "$id" = "dc" ]; then cp -r "$d"/. ./; else mkdir -p regions/$id && cp -r "$d"/regions/$id/. regions/$id/ 2>/dev/null || cp -r "$d"/. regions/$id/; fi
+          done
+          # a city whose build failed keeps the copy that's live now
+          python3 tools/keep_live.py "${{ vars.SITE_URL }}" . dc nyc chicago boston philadelphia sfbay seattle portland losangeles minneapolis denver pittsburgh
+          python3 tools/make_manifest.py .
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p ${{ runner.temp }}/deploy
+          rsync -a --exclude .git --exclude .github --exclude tools ./ ${{ runner.temp }}/deploy/
+          npx --yes wrangler@3 pages deploy ${{ runner.temp }}/deploy --project-name "${{ vars.PAGES_PROJECT }}" --branch main
