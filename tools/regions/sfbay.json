@@ -1,0 +1,43 @@
+{
+ "name": "San Francisco Bay Area",
+ "bbox": [
+  -122.6,
+  37.25,
+  -121.75,
+  38.0
+ ],
+ "lat0": 37.77,
+ "addr_areas": [
+  [
+   -122.52,
+   37.7,
+   -122.35,
+   37.83
+  ],
+  [
+   -122.35,
+   37.74,
+   -122.15,
+   37.89
+  ]
+ ],
+ "cores": [
+  [
+   -122.4,
+   37.79,
+   1
+  ],
+  [
+   -122.272,
+   37.805,
+   0.6
+  ]
+ ],
+ "osm_extracts": [
+  "california/norcal"
+ ],
+ "gbfs": "Bay Wheels GBFS (check gbfs.org systems list)",
+ "live": "511 SF Bay API (free key)",
+ "status": "needs data",
+ "id": "sfbay"
+}

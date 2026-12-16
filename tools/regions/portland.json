@@ -1,0 +1,32 @@
+{
+ "name": "Portland",
+ "bbox": [
+  -122.85,
+  45.4,
+  -122.45,
+  45.65
+ ],
+ "lat0": 45.52,
+ "addr_areas": [
+  [
+   -122.84,
+   45.43,
+   -122.47,
+   45.65
+  ]
+ ],
+ "cores": [
+  [
+   -122.677,
+   45.519,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "oregon"
+ ],
+ "gbfs": "Biketown GBFS (check gbfs.org systems list)",
+ "live": "TriMet developer API (free key)",
+ "status": "needs data",
+ "id": "portland"
+}

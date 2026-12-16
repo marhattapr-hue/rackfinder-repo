@@ -1,0 +1,35 @@
+{
+ "name": "New York City",
+ "bbox": [
+  -74.3,
+  40.48,
+  -73.68,
+  40.95
+ ],
+ "lat0": 40.72,
+ "addr_areas": [
+  [
+   -74.26,
+   40.49,
+   -73.7,
+   40.92
+  ]
+ ],
+ "cores": [
+  [
+   -73.985,
+   40.754,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "new-york",
+  "new-jersey"
+ ],
+ "racks": "NYC Open Data: Bicycle Parking (CSV)",
+ "gbfs": "Citi Bike GBFS (check gbfs.org systems list)",
+ "live": "MTA (bus: BusTime key; subway: GTFS-realtime feeds)",
+ "bike_rules": "NYC Subway allows bikes; LIRR and Metro-North have peak-hour limits",
+ "status": "needs data",
+ "id": "nyc"
+}

@@ -1,0 +1,15 @@
+# Cloudflare Pages caching. Data changes are tracked by manifest.json, so the app never needs these re-checked often.
+/manifest.json
+  Cache-Control: no-cache
+/config.json
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/*.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/tiles/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/regions/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
