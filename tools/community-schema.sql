@@ -30,3 +30,28 @@ CREATE TABLE IF NOT EXISTS quota (
   dev TEXT NOT NULL, day INTEGER NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL,
   PRIMARY KEY (dev, day, what)
 );
+
+-- Points (added December 2026). Safe to run again: it only adds what's missing.
+CREATE TABLE IF NOT EXISTS points (
+  dev TEXT PRIMARY KEY,
+  total INTEGER NOT NULL DEFAULT 0,
+  week INTEGER NOT NULL DEFAULT 0,   -- points this week
+  wk INTEGER NOT NULL DEFAULT 0,     -- which week "week" is for
+  nick TEXT NOT NULL DEFAULT '',     -- only if the rider chose one
+  board INTEGER NOT NULL DEFAULT 0,  -- 1 = show on the weekly leaderboard
+  streak INTEGER NOT NULL DEFAULT 0,
+  lastday INTEGER NOT NULL DEFAULT 0,
+  stats TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS points_week ON points (wk, week);
+CREATE TABLE IF NOT EXISTS ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dev TEXT NOT NULL, ts INTEGER NOT NULL, day INTEGER NOT NULL,
+  kind TEXT NOT NULL,                -- trip, share, help, helped, edit, vote
+  pts INTEGER NOT NULL, note TEXT
+);
+CREATE INDEX IF NOT EXISTS ledger_dev ON ledger (dev, day);
+CREATE TABLE IF NOT EXISTS helps (
+  helper TEXT NOT NULL, rider TEXT NOT NULL, line TEXT NOT NULL, ts INTEGER NOT NULL,
+  PRIMARY KEY (helper, rider, line)
+);

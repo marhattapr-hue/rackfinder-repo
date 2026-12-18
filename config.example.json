@@ -1,4 +1,6 @@
 {
   "communityURL": "https://rackfinder-community.marhattapr.workers.dev",
-  "mapillaryToken": ""
+  "mapillaryToken": "",
+  "sponsor": { "label": "Sponsor", "text": "", "url": "" },
+  "ads": { "adsense": "", "slots": { "rewards": "", "anc": "", "about": "" } }
 }

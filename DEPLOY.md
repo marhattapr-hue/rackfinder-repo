@@ -230,3 +230,24 @@ Photos and data are CC BY-SA 4.0; the app credits Mapillary contributors under e
 - `_headers` tells Cloudflare how long browsers may reuse files. Cloudflare compresses JSON automatically (about a third of the size).
 - Street tiles load only around the map view and along a planned trip; transit, driving and city data load only when needed.
 - The community server answers the "I'm on board" map from memory for 8 seconds at a time and only sends riders inside the map area, and the app stops checking when it's in the background. Paste the new `tools/community-worker.js` into your Worker.
+
+## 12. Points (gamification)
+
+1. In the D1 console, run the new part at the end of `tools/community-schema.sql` (the `points`, `ledger` and `helps` tables). Running the whole file again is safe.
+2. Paste the new `tools/community-worker.js` into your Worker and Deploy.
+
+How points work (the server decides every award, so they can't just be claimed):
+- Finished trips with directions and real GPS: walk 10 a km, bike 8, e-bike 6, bus or train 6 a km plus 5 per boarding, drive 1; transit mixed with walking or biking +25%; a streak bonus once a day. A trip faster than its modes allow earns nothing. Caps: 150 a trip, 400 a day.
+- Sharing a bus or train ("I'm on board"): 1 a minute, up to 60 a day.
+- Helping: when a rider's directions show your shared bus or train coming to their stop and they then ride that line, you get 10 and they get 2 (once per rider and line every 6 hours, up to 10 a day per rider).
+- Map fixes: 15 when your change goes live, 1 per change you review (up to 20 a day).
+- Levels from Rookie (0) to Legend (12,000), badges, and an opt-in weekly leaderboard that shows only nicknames.
+
+Each award adds a few database rows; even a thousand active riders stay well inside D1's free daily limits.
+
+## 13. Ads and sponsors
+
+The site shows at most one small ad or sponsor line on calm screens only: Points, By neighborhood, and About. Never during directions or navigation, and never inside the Claude-hosted copy.
+- **Local sponsor (easiest, no approval):** fill `sponsor` in `config.json`, for example a bike shop's offer and link. You set the price with the sponsor directly.
+- **Google AdSense:** apply at adsense.google.com with your own domain (a custom domain on Cloudflare Pages). After approval, create three display ad units, put your publisher ID (`ca-pub-...`) and the unit IDs in `config.json` under `ads`, and rename `ads.txt.example` to `ads.txt` with your ID. Add a cookie and consent notice if you get visitors from Europe (AdSense requires a certified consent tool there).
+- A sponsor line, when filled in, is shown instead of AdSense.

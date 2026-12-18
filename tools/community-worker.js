@@ -10,7 +10,11 @@
  * outnumber reports), or when the moderator approves it. Three reports
  * that outnumber confirmations hide it.
  *
- * Setup is in DEPLOY.md, section 8. Bindings this Worker expects:
+ * Points (gamification): trips you finish with real GPS, rides you share with "I'm on board", riders who
+ * catch a bus or train thanks to your shared position, and accepted map fixes earn points. The server works
+ * out every award itself, with daily caps and speed checks, so points can't simply be claimed.
+ *
+ * Setup is in DEPLOY.md, sections 8 and 12. Bindings this Worker expects:
  *   DB         a D1 database (run schema.sql in it once)
  *   ADMIN_KEY  a secret you choose, for approving and rejecting edits
  *   ORIGINS    optional: comma-separated sites allowed to call it,
@@ -82,6 +86,62 @@ function row(r, dev, mv) {
   return { id: r.id, kind: r.kind, data: JSON.parse(r.data), mine: !!dev && r.dev === dev, myVote: (mv && mv[r.id]) || 0, ts: r.created, confirms: r.confirms, reports: r.reports, status: statusOf(r) };
 }
 
+/* ---------- points ---------- */
+const PER_KM = { walk: 10, bike: 8, ebike: 6, transit: 6, drive: 1 };   // walking, biking and transit earn the most
+const MAX_KMH = { walk: 9, bike: 40, ebike: 50, transit: 110, drive: 140 };
+const BOARD_PTS = 5, COMBO = 1.25, TRIP_CAP = 150, DAY_CAP = 400;
+const SHARE_PTS = 1, SHARE_DAY_CAP = 60;             // 1 point a minute while you share a ride
+const HELP_PTS = 10, HELPED_PTS = 2, HELP_DAY_CAP = 10;  // a rider caught your bus or train
+const EDIT_PTS = 15, VOTE_PTS = 1, VOTE_DAY_CAP = 20;
+const LEVELS = [[0, "Rookie"], [100, "Rider"], [300, "Commuter"], [700, "Navigator"], [1500, "Pathfinder"], [3000, "Local hero"], [6000, "Transit champion"], [12000, "Legend"]];
+const today = () => Math.floor((Date.now() - 5 * 3600000) / 86400000);          // US Eastern-ish day
+const thisWeek = () => Math.floor((Date.now() - 5 * 3600000 - 4 * 86400000) / 604800000);  // weeks start Monday
+async function handle(dev) {   // a stable anonymous handle for a shared ride; it can't be turned back into the device id
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("rf-handle:" + dev));
+  return [...new Uint8Array(d)].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function profile(env, dev) {
+  return (await env.DB.prepare("SELECT * FROM points WHERE dev = ?1").bind(dev).first()) || { dev, total: 0, week: 0, wk: thisWeek(), nick: "", board: 0, streak: 0, lastday: 0, stats: "{}" };
+}
+async function todayPts(env, dev, kinds) {
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(pts), 0) AS n FROM ledger WHERE dev = ?1 AND day = ?2 AND kind IN (" + kinds.map((k) => "'" + k + "'").join(",") + ")").bind(dev, today()).first();
+  return r ? r.n : 0;
+}
+// adds points (capped), updates totals, weekly score, streak and stats; returns what was actually added
+async function award(env, dev, kind, pts, note, statFn) {
+  const P = await profile(env, dev), wk = thisWeek(), day = today();
+  pts = Math.max(0, Math.round(pts));
+  const stats = JSON.parse(P.stats || "{}");
+  if (statFn) statFn(stats);
+  let streak = P.streak;
+  if (kind === "trip") streak = P.lastday === day ? P.streak : P.lastday === day - 1 ? P.streak + 1 : 1;
+  const lastday = kind === "trip" ? day : P.lastday;
+  const week = (P.wk === wk ? P.week : 0) + pts;
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO points (dev, total, week, wk, nick, board, streak, lastday, stats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(dev) DO UPDATE SET total = ?2, week = ?3, wk = ?4, streak = ?7, lastday = ?8, stats = ?9")
+      .bind(dev, P.total + pts, week, wk, P.nick || "", P.board || 0, streak, lastday, JSON.stringify(stats)),
+    env.DB.prepare("INSERT INTO ledger (dev, ts, day, kind, pts, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(dev, Date.now(), day, kind, pts, String(note || "").slice(0, 120)),
+  ]);
+  return pts;
+}
+function levelOf(total) {
+  let i = 0; while (i + 1 < LEVELS.length && total >= LEVELS[i + 1][0]) i++;
+  return { n: i + 1, name: LEVELS[i][1], from: LEVELS[i][0], next: LEVELS[i + 1] ? LEVELS[i + 1][0] : null, nextName: LEVELS[i + 1] ? LEVELS[i + 1][1] : null };
+}
+function badgesOf(st, streak) {
+  const km = st.km || {}, B = [];
+  const add = (id, name, ok, why) => B.push({ id, name, ok: !!ok, why });
+  add("first", "First trip", (st.trips || 0) >= 1, "Finish a trip with directions");
+  add("walk10", "10 km on foot", (km.walk || 0) >= 10, "Walk 10 km with directions");
+  add("bike100", "100 km by bike", (km.bike || 0) + (km.ebike || 0) >= 100, "Ride 100 km with directions");
+  add("transit25", "25 transit rides", (st.boards || 0) >= 25, "Board 25 buses or trains on your trips");
+  add("sharer", "Ride sharer", (st.shares || 0) >= 60, "Share your bus or train position for an hour in total");
+  add("helper", "Helped 10 riders", (st.helps || 0) >= 10, "10 riders caught a bus or train you shared");
+  add("streak7", "7-day streak", streak >= 7 || (st.bestStreak || 0) >= 7, "Use directions 7 days in a row");
+  add("mapper", "Mapper", (st.edits || 0) >= 5, "5 of your map fixes accepted");
+  return B;
+}
+
 const CROWD_MEMO = { t: 0, rows: null };   // per running copy of the server; cleared when a rider posts
 
 export default {
@@ -120,7 +180,11 @@ export default {
           if (b.dev === r.dev) return json(req, env, { error: "You can't confirm your own change." }, 400);
           if (await limited(env, b.dev, "vote", LIMIT_VOTES)) return json(req, env, { error: "Daily limit reached." }, 429);
           if (v === 0) await env.DB.prepare("DELETE FROM votes WHERE edit = ?1 AND dev = ?2").bind(id, b.dev).run();
-          else await env.DB.prepare("INSERT INTO votes (edit, dev, v, ts) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(edit, dev) DO UPDATE SET v = ?3, ts = ?4").bind(id, b.dev, v, now).run();
+          else {
+            const had = await env.DB.prepare("SELECT 1 FROM votes WHERE edit = ?1 AND dev = ?2").bind(id, b.dev).first();
+            await env.DB.prepare("INSERT INTO votes (edit, dev, v, ts) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(edit, dev) DO UPDATE SET v = ?3, ts = ?4").bind(id, b.dev, v, now).run();
+            if (!had && (await todayPts(env, b.dev, ["vote"])) < VOTE_DAY_CAP) await award(env, b.dev, "vote", VOTE_PTS, id);
+          }
         } else {
           if (!admin) return json(req, env, { error: "Moderator key required." }, 403);
           if (act === "delete") { await env.DB.batch([env.DB.prepare("DELETE FROM votes WHERE edit = ?1").bind(id), env.DB.prepare("DELETE FROM edits WHERE id = ?1").bind(id)]); return json(req, env, { ok: true, deleted: id }); }
@@ -128,6 +192,11 @@ export default {
         }
         await env.DB.prepare("UPDATE edits SET confirms = (SELECT COUNT(*) FROM votes WHERE edit = ?1 AND v = 1), reports = (SELECT COUNT(*) FROM votes WHERE edit = ?1 AND v = -1), updated = ?2 WHERE id = ?1").bind(id, now).run();
         const fin = await env.DB.prepare("SELECT * FROM edits WHERE id = ?1").bind(id).first();
+        // points: the voter for helping review, the author once when the change goes live
+        if (statusOf(r) !== "accepted" && statusOf(fin) === "accepted") {
+          const done = await env.DB.prepare("SELECT 1 FROM ledger WHERE dev = ?1 AND kind = 'edit' AND note = ?2").bind(r.dev, id).first();
+          if (!done) await award(env, r.dev, "edit", EDIT_PTS, id, (st) => (st.edits = (st.edits || 0) + 1));
+        }
         return json(req, env, row(fin, null, null));
       }
 
@@ -136,14 +205,15 @@ export default {
         // reading the database again, and each phone gets only the riders inside its map area (bbox).
         const now = Date.now();
         if (!CROWD_MEMO.rows || now - CROWD_MEMO.t > 8000) {
-          const { results } = await env.DB.prepare("SELECT x, y, line, name, dest, m, color, hd, spd, ts FROM crowd WHERE ts > ?1").bind(now - CROWD_TTL).all();
+          const { results } = await env.DB.prepare("SELECT dev, x, y, line, name, dest, m, color, hd, spd, ts FROM crowd WHERE ts > ?1").bind(now - CROWD_TTL).all();
+          for (const r of results) r.h = await handle(r.dev);
           CROWD_MEMO.rows = results; CROWD_MEMO.t = now;
         }
         const all = CROWD_MEMO.rows;
         const bb = (url.searchParams.get("bbox") || "").split(",").map(Number);
         const inBox = bb.length === 4 && bb.every(Number.isFinite) ? (r) => r.x >= bb[0] && r.x <= bb[2] && r.y >= bb[1] && r.y <= bb[3] : () => true;
         // the device id is never sent back: other riders get a short-lived handle only
-        return json(req, env, { now, riders: all.filter(inBox).map((r, i) => ({ h: i, x: r.x, y: r.y, line: r.line, name: r.name, dest: r.dest, m: r.m, color: r.color, hd: r.hd, spd: r.spd, age: now - r.ts })) });
+        return json(req, env, { now, riders: all.filter(inBox).map((r) => ({ h: r.h, x: r.x, y: r.y, line: r.line, name: r.name, dest: r.dest, m: r.m, color: r.color, hd: r.hd, spd: r.spd, age: now - r.ts })) });
       }
       if (p === "/crowd" && req.method === "POST") {
         CROWD_MEMO.t = 0;
@@ -155,12 +225,84 @@ export default {
             .bind(b.dev, Math.round(b.x), Math.round(b.y), s(b.line, 24), s(b.name, 80), s(b.dest, 80), num(b.m, 0, 20) ? b.m : 3, /^#[0-9a-fA-F]{6}$/.test(b.color || "") ? b.color : "#576a80", num(b.hd, 0, 360) ? Math.round(b.hd) : null, num(b.spd, 0, 100) ? Math.round(b.spd * 10) / 10 : null, now),
           env.DB.prepare("DELETE FROM crowd WHERE ts < ?1").bind(now - CROWD_KEEP),
         ]);
-        return json(req, env, { ok: true });
+        // a point for each full minute of sharing (positions arrive every 15 s)
+        const mark = await env.DB.prepare("INSERT INTO quota (dev, day, what, n) VALUES (?1, ?2, 'share-tick', 1) ON CONFLICT(dev, day, what) DO UPDATE SET n = n + 1 RETURNING n").bind(b.dev, Math.floor(now / 86400000)).first();
+        let got = 0;
+        if (mark && mark.n % 4 === 0 && (await todayPts(env, b.dev, ["share"])) < SHARE_DAY_CAP) got = await award(env, b.dev, "share", SHARE_PTS, s(b.line, 24), (st) => (st.shares = (st.shares || 0) + 1));
+        return json(req, env, { ok: true, points: got });
       }
       m = p.match(/^\/crowd\/([A-Za-z0-9_-]{8,64})$/);
       if (m && req.method === "DELETE") {
         await env.DB.prepare("DELETE FROM crowd WHERE dev = ?1").bind(m[1]).run();
         return json(req, env, { ok: true });
+      }
+      /* ---------- points ---------- */
+      if (p === "/points" && req.method === "GET") {
+        const dev = url.searchParams.get("dev");
+        if (!okId(dev)) return json(req, env, { error: "bad request" }, 400);
+        const P = await profile(env, dev), st = JSON.parse(P.stats || "{}");
+        const { results } = await env.DB.prepare("SELECT ts, kind, pts, note FROM ledger WHERE dev = ?1 ORDER BY ts DESC LIMIT 20").bind(dev).all();
+        return json(req, env, { total: P.total, week: P.wk === thisWeek() ? P.week : 0, today: await todayPts(env, dev, ["trip", "share", "help", "helped", "edit", "vote"]),
+          level: levelOf(P.total), streak: P.lastday >= today() - 1 ? P.streak : 0, stats: st, badges: badgesOf(st, P.streak), nick: P.nick || "", board: !!P.board, recent: results });
+      }
+      if (p === "/points/trip" && req.method === "POST") {
+        const b = await req.json(), t = b.trip || {};
+        if (!okId(b.dev) || typeof t.id !== "string" || !/^[A-Za-z0-9_-]{6,40}$/.test(t.id) || !Array.isArray(t.legs) || t.legs.length > 40) return json(req, env, { error: "bad request" }, 400);
+        if (await env.DB.prepare("SELECT 1 FROM ledger WHERE dev = ?1 AND kind = 'trip' AND note = ?2").bind(b.dev, t.id).first()) return json(req, env, { error: "already counted" }, 409);
+        const min = num(t.min, 1, 600) ? t.min : 0;
+        let pts = 0, km = 0, green = false, car = false, boards = 0; const add = {};
+        for (const L of t.legs) {
+          if (!L || !PER_KM[L.mode] || !num(L.km, 0, 300)) continue;
+          add[L.mode] = (add[L.mode] || 0) + L.km; km += L.km;
+          if (L.mode === "transit") boards += num(L.boards, 0, 6) ? Math.round(L.boards) : 1;
+          if (L.mode === "drive") car = true; else green = true;
+        }
+        // the whole trip has to be possible in the time it took
+        if (km < 0.2 || !min) return json(req, env, { points: 0, why: "Trips under 200 m or without a time don't earn points." });
+        for (const k in add) { const lmin = add[k] / MAX_KMH[k] * 60; if (k !== "transit" && lmin > min * 1.05) return json(req, env, { points: 0, why: "That trip was faster than " + k + " allows." }); }
+        if (km / (min / 60) > (car ? 140 : add.transit ? 110 : add.ebike ? 50 : add.bike ? 40 : 9)) return json(req, env, { points: 0, why: "That trip was too fast to count." });
+        for (const k in add) pts += add[k] * PER_KM[k];
+        pts += boards * BOARD_PTS;
+        if (green && (add.transit || 0) > 0 && ((add.walk || 0) + (add.bike || 0) + (add.ebike || 0)) > 0.2) pts *= COMBO;   // transit plus walking or biking
+        pts = Math.min(TRIP_CAP, pts, Math.max(0, DAY_CAP - (await todayPts(env, b.dev, ["trip"]))));
+        const P0 = await profile(env, b.dev), firstToday = P0.lastday !== today();
+        if (firstToday && pts > 0) pts += Math.min(7, P0.lastday === today() - 1 ? P0.streak + 1 : 1) * 2;   // streak bonus once a day
+        const got = await award(env, b.dev, "trip", pts, t.id, (st) => {
+          st.trips = (st.trips || 0) + 1; st.boards = (st.boards || 0) + boards; st.km = st.km || {};
+          for (const k in add) st.km[k] = Math.round(((st.km[k] || 0) + add[k]) * 10) / 10;
+          st.bestStreak = Math.max(st.bestStreak || 0, P0.lastday === today() - 1 ? P0.streak + 1 : 1);
+        });
+        const P = await profile(env, b.dev);
+        return json(req, env, { points: got, total: P.total, level: levelOf(P.total) });
+      }
+      if (p === "/crowd/used" && req.method === "POST") {
+        // a rider caught a bus or train they saw from another rider's shared position: both earn points
+        const b = await req.json(), now = Date.now();
+        if (!okId(b.dev) || typeof b.h !== "string" || !/^[a-f0-9]{12}$/.test(b.h) || typeof b.line !== "string") return json(req, env, { error: "bad request" }, 400);
+        const { results } = await env.DB.prepare("SELECT dev, line FROM crowd WHERE ts > ?1").bind(now - 20 * 60000).all();
+        let helper = null;
+        for (const r of results) if ((await handle(r.dev)) === b.h && r.line === b.line.slice(0, 24)) helper = r.dev;
+        if (!helper || helper === b.dev) return json(req, env, { points: 0 });
+        const seen = await env.DB.prepare("SELECT ts FROM helps WHERE helper = ?1 AND rider = ?2 AND line = ?3").bind(helper, b.dev, b.line.slice(0, 24)).first();
+        if (seen && now - seen.ts < 6 * 3600000) return json(req, env, { points: 0 });
+        if (await limited(env, b.dev, "help-given", HELP_DAY_CAP)) return json(req, env, { points: 0 });
+        await env.DB.prepare("INSERT INTO helps (helper, rider, line, ts) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(helper, rider, line) DO UPDATE SET ts = ?4").bind(helper, b.dev, b.line.slice(0, 24), now).run();
+        await award(env, helper, "help", HELP_PTS, b.line.slice(0, 24), (st) => (st.helps = (st.helps || 0) + 1));
+        const got = await award(env, b.dev, "helped", HELPED_PTS, b.line.slice(0, 24));
+        return json(req, env, { points: got });
+      }
+      if (p === "/points/nick" && req.method === "POST") {
+        const b = await req.json();
+        if (!okId(b.dev)) return json(req, env, { error: "bad request" }, 400);
+        const nick = typeof b.nick === "string" ? b.nick.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 20) : "";
+        const P = await profile(env, b.dev);
+        await env.DB.prepare("INSERT INTO points (dev, total, week, wk, nick, board, streak, lastday, stats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(dev) DO UPDATE SET nick = ?5, board = ?6")
+          .bind(b.dev, P.total, P.week, P.wk, nick, b.board && nick ? 1 : 0, P.streak, P.lastday, P.stats || "{}").run();
+        return json(req, env, { ok: true, nick, board: !!(b.board && nick) });
+      }
+      if (p === "/leaderboard" && req.method === "GET") {
+        const { results } = await env.DB.prepare("SELECT nick, week FROM points WHERE board = 1 AND wk = ?1 AND week > 0 ORDER BY week DESC LIMIT 20").bind(thisWeek()).all();
+        return json(req, env, { week: thisWeek(), top: results });
       }
       return json(req, env, { error: "not found" }, 404);
     } catch (e) {
