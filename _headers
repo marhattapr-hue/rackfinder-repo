@@ -1,3 +1,10 @@
+# Security for every page: no MIME sniffing, no framing by other sites, less referrer data, location only for this site.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
 # Cloudflare Pages caching. Data changes are tracked by manifest.json, so the app never needs these re-checked often.
 /manifest.json
   Cache-Control: no-cache

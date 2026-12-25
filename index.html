@@ -358,6 +358,34 @@ button.stepbtn:hover { background: var(--bg); }
 .rtgo .btn { flex: 1; padding-block: 12px; font-weight: 600; }
 .diagram .rider { pointer-events: none; }
 
+
+/* ===== simple navigation ===== */
+.tabhide { display: none !important; }
+[data-legacy] { display: none !important; }
+.foot > .grow { display: none; }
+.coltools { display: none !important; }
+.foot { justify-content: center; gap: 4px; }
+.foot .tabbtn { position: relative; }
+.foot .tabbtn[aria-selected="true"] { background: rgb(47 191 122 / 0.16); color: var(--brand); }
+.foot .tabbtn[aria-selected="true"]::after { content: ""; position: absolute; left: 22%; right: 22%; top: -7px; height: 3px; border-radius: 0 0 3px 3px; background: var(--brand); }
+.app:not(.filters-on) .filters { display: none !important; }
+.app:not(.tab-explore) .filters { display: none !important; }
+#exploreBar { padding-block: 10px; }
+#exFilter[aria-pressed="true"] { border-color: var(--brand); color: var(--accent); }
+.zoom #zFit { font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.zoom #bLayers { width: 38px; height: 38px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; color: inherit; }
+.zoom #bLayers .lbl { display: none; } .zoom #bLayers svg { width: 18px; height: 18px; }
+.zoom #bLayers[aria-expanded="true"] { color: var(--accent); }
+#moreMenu .mhead { font: 600 11px/1 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 4px; }
+.foot .menu, .foot .menu button { color: var(--ink); }
+.foot .menu button:hover { background: var(--bg); }
+.brand h1 .wmU { color: #ffffff; } .brand h1 .wmN { color: var(--brand); }
+@media (max-width: 760px) {
+  .foot { flex-wrap: nowrap; justify-content: space-around; padding-top: 4px; }
+  .foot .tabbtn { flex: 1 1 0; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 10.5px; min-width: 0; }
+  .foot .tabbtn .lbl { display: block; }
+  .foot .tabbtn svg { width: 20px; height: 20px; }
+}
 /* ===== UrbaNavi look (matches the logo) ===== */
 .bar { background: var(--navy); color: var(--on-navy); border-bottom: 1px solid var(--navy-2); box-shadow: inset 0 -3px 0 -1px var(--brand); }
 .brand h1 { color: #fff; } .brand p { color: var(--on-navy-muted); }
@@ -399,9 +427,9 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
 <div class="app">
   <header class="bar">
     <div class="brand">
-      <svg class="unlogo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14202b"/><path d="M13 49 C18 27 27 24 32 34 S45 38 51 16" fill="none" stroke="#2fbf7a" stroke-width="5.5" stroke-linecap="round"/><circle cx="13" cy="49" r="4.6" fill="#fff"/><circle cx="32" cy="34" r="4.6" fill="#e5484d"/><circle cx="51" cy="16" r="5.4" fill="#f5b83d"/></svg>
+      <svg class="unlogo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14202b"/><path d="M13 51 V29 a19 19 0 0 1 38 0 V51" fill="none" stroke="#eef3f7" stroke-width="8"/><path d="M13 51 V29 a19 19 0 0 1 38 0 V51" fill="none" stroke="#14202b" stroke-width="2.4"/><rect x="7.5" y="50" width="11" height="4.2" rx="1.6" fill="#eef3f7"/><rect x="45.5" y="50" width="11" height="4.2" rx="1.6" fill="#eef3f7"/><path d="M13 47 C18 27 27 24 32 34 S45 38 51 17" fill="none" stroke="#14202b" stroke-width="10" stroke-linecap="round"/><path d="M13 47 C18 27 27 24 32 34 S45 38 51 17" fill="none" stroke="#2fbf7a" stroke-width="5.5" stroke-linecap="round"/><circle cx="13" cy="47" r="4.6" fill="#fff" stroke="#14202b" stroke-width="1.5"/><circle cx="32" cy="34" r="4.6" fill="#e5484d"/><circle cx="51" cy="17" r="5.4" fill="#f5b83d" stroke="#14202b" stroke-width="1.5"/></svg>
       <div>
-        <h1>UrbaNavi</h1>
+        <h1 aria-label="UrbaNavi"><span class="wmU">U</span>rba<span class="wmN">N</span>avi</h1>
         <p>Bike racks, lanes and transit around Washington and Baltimore</p>
       </div>
     </div>
@@ -456,6 +484,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
         <button id="zLoc" aria-label="Show my location" title="My location"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="4.5"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg></button>
         <button id="zSpd" aria-label="Speedometer" aria-pressed="false" title="Speedometer"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 14.5a7.5 7.5 0 1 1 14 0"/><path d="M10 13.5l3.6-4.6"/><circle cx="10" cy="13.5" r="1.3" fill="currentColor"/></svg></button>
         <button id="zFit" aria-label="Show all racks">All</button>
+        <button id="bLayers" aria-expanded="false" title="Map layers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span class="lbl">Layers</span></button>
       </div>
 
       <div class="scale" id="scale"><i id="scaleBar"></i><span id="scaleTxt"></span></div>
@@ -481,6 +510,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
 
     <aside class="side" id="side" aria-label="Rack details">
       <div class="coltools"><span class="small muted">Tap a heading to fold a section</span><button class="linkbtn" id="colAll" type="button">Collapse all</button></div>
+      <div class="sec" id="exploreBar"><div class="row"><button class="btn sm" id="exFilter" aria-pressed="false">Filter racks</button><button class="btn sm" id="exAnc">By neighborhood</button><button class="btn sm" id="exTagged">Your racks</button></div></div>
       <div class="sec" id="placeCard" hidden></div>
       <div class="sec rt" id="routeCard">
         <h2 id="rtHead">Directions</h2>
@@ -529,16 +559,26 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   </div>
 
   <footer class="foot">
-    <button id="bSide" aria-pressed="true" title="Show or hide the details panel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg><span class="lbl">Details</span></button>
-    <button id="bRoute" title="Bike directions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3.5" cy="12.5" r="1.8"/><circle cx="12.5" cy="3.5" r="1.8"/><path d="M5.3 12.5h4a2.5 2.5 0 0 0 0-5h-3a2.5 2.5 0 0 1 0-4h4.2"/></svg><span class="lbl">Directions</span></button>
-    <button id="bLayers" aria-expanded="false" title="Map layers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2 1.5 5.5 8 9l6.5-3.5zM1.5 8.5 8 12l6.5-3.5"/></svg><span class="lbl">Layers</span></button>
-    <button id="bFilter" class="mobonly" title="Filter racks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z"/></svg><span class="lbl">Filter</span></button>
-    <button id="bAnc" title="Racks by neighborhood"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13V8M6 13V3M10 13V6M14 13V9"/></svg><span class="lbl">By neighborhood</span></button>
-    <button id="bExport" title="Copy rack data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg><span class="lbl">Get data</span></button>
-    <button id="bRewards" title="Citypoints and Wayscore"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg><span class="lbl">Citypoints</span></button>
+    <button id="tabGo" class="tabbtn" role="tab" aria-selected="false" title="Directions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="3.5" cy="12.5" r="1.8"/><circle cx="12.5" cy="3.5" r="1.8"/><path d="M5.3 12.5h4a2.5 2.5 0 0 0 0-5h-3a2.5 2.5 0 0 1 0-4h4.2"/></svg><span class="lbl">Go</span></button>
+    <button id="tabExplore" class="tabbtn" role="tab" aria-selected="false" title="Bike racks and places"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 14V7a4.5 4.5 0 0 1 9 0v7"/><path d="M1.5 14h13"/></svg><span class="lbl">Explore</span></button>
+    <button id="tabRide" class="tabbtn" role="tab" aria-selected="false" title="Ride together and fix the map"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5.5" cy="5" r="2.2"/><circle cx="11.5" cy="6" r="1.8"/><path d="M1.5 13.5c.5-2.6 2-4 4-4s3.5 1.4 4 4M10 9.6c1.9-.4 3.8.7 4.5 3.4"/></svg><span class="lbl">Ride</span></button>
+    <button id="bSide" data-legacy aria-pressed="true" title="Show or hide the details panel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg><span class="lbl">Details</span></button>
+    <button id="bRoute" data-legacy title="Bike directions"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3.5" cy="12.5" r="1.8"/><circle cx="12.5" cy="3.5" r="1.8"/><path d="M5.3 12.5h4a2.5 2.5 0 0 0 0-5h-3a2.5 2.5 0 0 1 0-4h4.2"/></svg><span class="lbl">Directions</span></button>
+    <button id="bFilter" data-legacy class="mobonly" title="Filter racks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z"/></svg><span class="lbl">Filter</span></button>
+    <button id="bAnc" data-legacy title="Racks by neighborhood"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13V8M6 13V3M10 13V6M14 13V9"/></svg><span class="lbl">By neighborhood</span></button>
+    <button id="bExport" data-legacy title="Copy rack data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg><span class="lbl">Get data</span></button>
+    <button id="bRewards" class="tabbtn" title="Citypoints and Wayscore"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg><span class="lbl">Citypoints</span></button>
     <span class="grow"></span>
-    <button id="bMore" aria-expanded="false" title="About and help"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.1"/></svg><span class="lbl">About</span></button>
+    <button id="bMore" class="tabbtn" aria-expanded="false" title="More tools, settings and help"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg><span class="lbl">More</span></button>
     <div class="menu" id="moreMenu" hidden>
+      <div class="mhead">Tools</div>
+      <button data-proxy="bAnc">Racks by neighborhood</button>
+      <button data-proxy="bExport">Get rack data</button>
+      <div class="mhead">Settings</div>
+      <button data-proxy="cmSet">Community server</button>
+      <button data-proxy="lvSet">Live arrivals</button>
+      <button data-proxy="tpCarSet">Car and costs</button>
+      <div class="mhead">Help</div>
       <button data-dlg="dAbout">About UrbaNavi</button>
       <button data-dlg="dHow">How it works</button>
       <button data-dlg="dPrivacy">Privacy</button>
@@ -1233,10 +1273,11 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   function selectRack(i, open) {
     sel = i; if (i >= 0) selLane = -1;
     if (i >= 0 && open) { var s = $("#side"); if (s.classList.contains("closed")) toggleSide(true); }
+    if (i >= 0 && window.uiTab) window.uiTab("explore");
     renderDetail(); renderLane(); schedule();
   }
   function selectLane(i) {
-    selLane = i; sel = -1;
+    selLane = i; sel = -1; if (window.uiTab) window.uiTab("explore");
     var s = $("#side"); if (s.classList.contains("closed")) toggleSide(true);
     renderDetail(); renderLane(); schedule();
   }
@@ -1422,6 +1463,37 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     setTimeout(resize, 280);
   }
   $("#bSide").onclick = function () { toggleSide(); };
+
+  /* ===== simple navigation: Go, Explore, Ride, Citypoints, More ===== */
+  (function () {
+    var TABS = { go: ["routeCard"], explore: ["exploreBar", "placeCard", "laneDetail", "detail", "editor", "tagged"], ride: ["community"] };
+    var app = document.querySelector(".app"), cur = null;
+    function closed() { return $("#side").classList.contains("closed"); }
+    function setTab(t, keepClosed) {
+      cur = t;
+      Object.keys(TABS).forEach(function (k) { TABS[k].forEach(function (id) { var e = document.getElementById(id); if (e) e.classList.toggle("tabhide", k !== t); }); });
+      [["go", "#tabGo"], ["explore", "#tabExplore"], ["ride", "#tabRide"]].forEach(function (q) { $(q[1]).setAttribute("aria-selected", String(q[0] === t)); });
+      app.classList.remove("tab-go", "tab-explore", "tab-ride"); app.classList.add("tab-" + t);
+      try { localStorage.setItem("urbanavi.tab", t); } catch (e) { }
+      if (!keepClosed && closed()) toggleSide(true);
+    }
+    var touched = false;   // automatic switches only after the rider has touched the page (not while it loads)
+    ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { touched = true; }, { capture: true, once: true }); });
+    window.uiTab = function (t) { if (!touched) return; if (t !== cur) setTab(t); else if (closed()) toggleSide(true); };
+    function tabClick(t) { return function () { if (cur === t && !closed()) { toggleSide(false); return; } setTab(t); $("#side").scrollTop = 0; if (t === "go") $("#bRoute").click(); }; }
+    $("#tabGo").onclick = tabClick("go"); $("#tabExplore").onclick = tabClick("explore"); $("#tabRide").onclick = tabClick("ride");
+    document.querySelectorAll("#moreMenu [data-proxy]").forEach(function (b) {
+      b.onclick = function () { $("#moreMenu").hidden = true; $("#bMore").setAttribute("aria-expanded", "false"); var t = document.getElementById(b.dataset.proxy); if (t) t.click(); };
+    });
+    $("#exFilter").onclick = function () {
+      var f = document.querySelector(".filters"); var on = !app.classList.contains("filters-on");
+      app.classList.toggle("filters-on", on); f.classList.toggle("open", on); this.setAttribute("aria-pressed", String(on));
+    };
+    $("#exAnc").onclick = function () { $("#bAnc").click(); };
+    $("#exTagged").onclick = function () { var e = $("#tagged"); if (e) { e.classList.remove("collapsed"); e.scrollIntoView({ block: "start", behavior: "smooth" }); } };
+    var t0 = "go"; try { t0 = localStorage.getItem("urbanavi.tab") || "go"; } catch (e) { }
+    setTab(TABS[t0] ? t0 : "go", true);
+  })();
   $("#bFilter").onclick = function () { var f = document.querySelector(".filters"); f.classList.toggle("open"); this.setAttribute("aria-pressed", String(f.classList.contains("open"))); };
 
   document.querySelectorAll("[data-dlg]").forEach(function (b) {
@@ -1708,6 +1780,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   }
 
   function setPoint(which, x, y, label) {
+    if (window.uiTab && !nav.on) window.uiTab("go");
     pick = null; $("#pickBar").hidden = true; canvas.style.cursor = "";
     if (TI && !ensureTiles(tnear(x, y, 1500), function () { setPoint(which, x, y, label); }, "Loading map data\u2026")) return;
     if (!net) { $("#rtStatus").textContent = "The street network is still loading. Try again in a moment."; return; }
@@ -1941,7 +2014,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     if (r.t === "rack") { selectRack(r.i, true); flyTo(r.i); pin = null; schedule(); return; }
     pin = r; view.cx = r.x; view.cy = r.y; view.mpp = Math.min(view.mpp, 3);
     var nr = racksNear(r.x, r.y, 300), card = $("#placeCard");
-    card.hidden = false;
+    card.hidden = false; if (window.uiTab) window.uiTab("explore");
     card.innerHTML = '<h2>' + (r.stn != null ? "Transit stop" : "Place") + '</h2><p class="addr">' + esc(r.title) + '</p><div class="small muted">' + esc(r.sub) + "</div>" + (r.stn != null ? stnInfo(r.stn) : "") +
       '<div class="small">' + (nr.count ? "<b>" + nr.count + "</b> bike rack" + (nr.count > 1 ? "s" : "") + " within 300 m. Nearest is " + fmtDist(nr.d) + " away." : "No bike racks within 300 m. Nearest is " + fmtDist(nr.d) + " away.") + "</div>" +
       '<div class="row"><button class="btn sm primary" id="pcTo">Directions</button><button class="btn sm" id="pcFrom">Start here</button>' + (nr.i >= 0 ? '<button class="btn sm" id="pcRack">Nearest rack</button>' : "") + '<button class="btn sm" id="pcClose">Close</button></div>';

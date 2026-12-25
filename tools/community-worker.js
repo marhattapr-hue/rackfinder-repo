@@ -19,7 +19,7 @@
  *
  * Setup is in DEPLOY.md, sections 8 and 12. Bindings this Worker expects:
  *   DB         a D1 database (run schema.sql in it once)
- *   ADMIN_KEY  a secret you choose, for approving and rejecting edits
+ *   ADMIN_KEY  a secret you choose (at least 16 characters), for approving and rejecting edits
  *   ORIGINS    optional: comma-separated sites allowed to call it,
  *              e.g. "https://rackfinder-site.pages.dev,https://urbanavi.app" (default: any)
  */
@@ -44,7 +44,7 @@ function cors(req, env) {
   };
 }
 function json(req, env, body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...cors(req, env) } });
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...cors(req, env) } });
 }
 const okId = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(s);
 const num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
@@ -171,13 +171,21 @@ function badgesOf(st, streak) {
   return B;
 }
 
+// moderator key: sent only in the X-Admin-Key header, compared in constant time, and ignored if shorter than 16 characters
+function adminOk(req, env) {
+  const want = String(env.ADMIN_KEY || ""), got = String(req.headers.get("X-Admin-Key") || "");
+  if (want.length < 16 || got.length !== want.length) return false;
+  let d = 0; for (let i = 0; i < want.length; i++) d |= want.charCodeAt(i) ^ got.charCodeAt(i);
+  return d === 0;
+}
+
 const CROWD_MEMO = { t: 0, rows: null };   // per running copy of the server; cleared when a rider posts
 
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req, env) });
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "");
-    const admin = env.ADMIN_KEY && req.headers.get("X-Admin-Key") === env.ADMIN_KEY;
+    const admin = adminOk(req, env);
     try {
       if (p === "" || p === "/health") return json(req, env, { ok: true, name: "urbanavi-community" });
 

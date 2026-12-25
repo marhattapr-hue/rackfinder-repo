@@ -24,7 +24,7 @@ Riders never see the Cloudflare or GitHub names, so you don't have to rename the
    - **Only github.com:** open the repo, then **Add file > Upload files**, drag in the files and folders, and **Commit changes**. The `.github` folder is hidden on a Mac, so for `refresh.yml`, open `.github/workflows/refresh.yml` on GitHub, tap the pencil, paste the new file's contents and commit.
 3. Don't delete the repo or the `regions/` and `tiles/` folders. The workflow keeps those up to date.
 
-What changed: the new name and logo on the site, the Citypoints button and screen with the Wayscore ring and a leaderboard ranked by Wayscore, new app icons, a privacy page at `/privacy.html` (the App Store asks for one), the numpy fix in the workflow, and the new community server code.
+What changed: the new name and the "UN" logo (an upside-down U bike rack over the route line) on the site, a simpler layout with five tabs (Go, Explore, Ride, Citypoints, More), security headers, the Citypoints button and screen with the Wayscore ring and a leaderboard ranked by Wayscore, new app icons, a privacy page at `/privacy.html` (the App Store asks for one), the numpy fix in the workflow, and the new community server code.
 
 ## Part 2: GitHub settings (already done, check once)
 
@@ -100,6 +100,39 @@ None of this is needed, and each change is one more thing to update.
 - [ ] Trademark check: search "UrbaNavi", "Wayscore" and "Citypoints" at the USPTO's trademark search (tmsearch.uspto.gov).
 - [ ] Apple Developer Program membership (see DISCOUNTS-AND-ACCOUNTS.md), App Store screenshots, a TestFlight build, and the privacy policy URL `https://<your site>/privacy.html`.
 - [ ] CarPlay: request the CarPlay navigation entitlement from Apple (HANDOFF.md, Phase 13).
+
+## Part 10: Security and sign-in
+
+### Your own accounts (do this now)
+
+| Account | What to turn on |
+|---|---|
+| GitHub | **Settings > Password and authentication**: add a **passkey** and turn on two-factor authentication with an authenticator app. Avoid SMS. Save the recovery codes somewhere offline. |
+| Cloudflare | **My Profile > Authentication**: two-factor with a security key or authenticator app. Keep the API token you made for GitHub limited to **Cloudflare Pages: Edit**, and delete it and make a new one if it's ever pasted anywhere. |
+| Apple ID / developer account | Two-factor is required already. Use a strong unique password, and add a recovery key or recovery contact. |
+| Email used for all of these | Two-factor plus a passkey, because whoever controls the email can reset everything else. |
+
+- Never paste keys or tokens into chats, code, `config.json` or commits. They belong in GitHub **Secrets**, Cloudflare **Variables and Secrets**, or the app's Keychain field.
+- On GitHub, open **Settings > Code security** and keep **Secret scanning** and **Push protection** on (both free for public repos). They stop a key from being committed by mistake.
+
+### The website and the server (already in these files)
+
+- **The site** (`_headers`): it can't be framed by other sites, browsers can't misread file types, other sites are told less about where visitors came from, and location is only available to your own site. HTTPS is enforced.
+- **The community server:**
+  - **Moderator key:** only accepted in a request header, and ignored unless it's at least 16 characters, so make it long.
+  - **ORIGINS:** set it to your site addresses only.
+  - **Fair use:** daily limits per device and the Citypoints speed checks stop people from flooding it with fake data.
+- **Optional, for a moderator page later:** put it behind **Cloudflare Access** (Zero Trust), so only your email can open it, using a one-time code or passkey.
+
+### Riders: no login needed, and that's a feature
+
+UrbaNavi doesn't ask riders to sign up. A random ID on each device is enough for Citypoints, the leaderboard and map fixes, and the privacy page says so. That's also the easiest way through App Review.
+
+If you later want riders to keep Citypoints across their phone and the website, add **optional** sign-in (Phase 19 in HANDOFF.md):
+
+- Use **Sign in with Apple** in the iPhone app and **passkeys** on the website. Don't add Google, Facebook or other social logins. Apple's rule 4.8 says an app that offers those must also offer an equivalent option that limits data collection, and Sign in with Apple is the option Apple names.
+- Once accounts exist, Apple requires that people can **delete their account from inside the app** (rule 5.1.1(v)). The handoff includes it.
+- Keep every feature working while signed out.
 
 ## How the scores work (for your store listing)
 
