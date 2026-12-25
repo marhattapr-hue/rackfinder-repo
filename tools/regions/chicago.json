@@ -1,0 +1,33 @@
+{
+ "name": "Chicago",
+ "bbox": [
+  -88.0,
+  41.64,
+  -87.52,
+  42.08
+ ],
+ "lat0": 41.88,
+ "addr_areas": [
+  [
+   -87.94,
+   41.64,
+   -87.52,
+   42.02
+  ]
+ ],
+ "cores": [
+  [
+   -87.63,
+   41.882,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "illinois"
+ ],
+ "racks": "Chicago Data Portal: bike racks (CSV)",
+ "gbfs": "Divvy GBFS (check gbfs.org systems list)",
+ "live": "CTA Bus Tracker and Train Tracker (free keys)",
+ "status": "needs data",
+ "id": "chicago"
+}

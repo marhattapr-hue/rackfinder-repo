@@ -1,0 +1,32 @@
+{
+ "name": "Los Angeles",
+ "bbox": [
+  -118.7,
+  33.7,
+  -117.9,
+  34.35
+ ],
+ "lat0": 34.05,
+ "addr_areas": [
+  [
+   -118.67,
+   33.7,
+   -118.15,
+   34.34
+  ]
+ ],
+ "cores": [
+  [
+   -118.25,
+   34.05,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "california/socal"
+ ],
+ "gbfs": "Metro Bike Share GBFS (check gbfs.org systems list)",
+ "live": "LA Metro / Swiftly GTFS-realtime",
+ "status": "needs data",
+ "id": "losangeles"
+}

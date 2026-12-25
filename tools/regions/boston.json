@@ -1,0 +1,32 @@
+{
+ "name": "Boston",
+ "bbox": [
+  -71.3,
+  42.22,
+  -70.92,
+  42.48
+ ],
+ "lat0": 42.36,
+ "addr_areas": [
+  [
+   -71.19,
+   42.23,
+   -70.99,
+   42.4
+  ]
+ ],
+ "cores": [
+  [
+   -71.06,
+   42.357,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "massachusetts"
+ ],
+ "gbfs": "Bluebikes GBFS (check gbfs.org systems list)",
+ "live": "MBTA V3 API (free key)",
+ "status": "needs data",
+ "id": "boston"
+}

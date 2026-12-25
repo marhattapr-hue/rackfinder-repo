@@ -1,0 +1,33 @@
+{
+ "name": "Philadelphia",
+ "bbox": [
+  -75.4,
+  39.85,
+  -74.95,
+  40.14
+ ],
+ "lat0": 39.95,
+ "addr_areas": [
+  [
+   -75.28,
+   39.87,
+   -74.96,
+   40.14
+  ]
+ ],
+ "cores": [
+  [
+   -75.163,
+   39.952,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "pennsylvania",
+  "new-jersey"
+ ],
+ "gbfs": "Indego GBFS (check gbfs.org systems list)",
+ "live": "SEPTA real-time API",
+ "status": "needs data",
+ "id": "philadelphia"
+}

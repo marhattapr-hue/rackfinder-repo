@@ -1,0 +1,32 @@
+{
+ "name": "Pittsburgh",
+ "bbox": [
+  -80.2,
+  40.3,
+  -79.8,
+  40.6
+ ],
+ "lat0": 40.44,
+ "addr_areas": [
+  [
+   -80.1,
+   40.36,
+   -79.86,
+   40.5
+  ]
+ ],
+ "cores": [
+  [
+   -79.996,
+   40.441,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "pennsylvania"
+ ],
+ "gbfs": "POGOH GBFS (check gbfs.org systems list)",
+ "live": "Pittsburgh Regional Transit TrueTime",
+ "status": "needs data",
+ "id": "pittsburgh"
+}

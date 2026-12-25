@@ -1,0 +1,32 @@
+{
+ "name": "Denver",
+ "bbox": [
+  -105.2,
+  39.55,
+  -104.7,
+  39.92
+ ],
+ "lat0": 39.74,
+ "addr_areas": [
+  [
+   -105.11,
+   39.61,
+   -104.6,
+   39.91
+  ]
+ ],
+ "cores": [
+  [
+   -104.99,
+   39.745,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "colorado"
+ ],
+ "live": "RTD GTFS-realtime",
+ "bike_rules": "RTD publishes an e-bike policy for trains and buses",
+ "status": "needs data",
+ "id": "denver"
+}

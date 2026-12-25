@@ -1,0 +1,134 @@
+[
+ {
+  "id": "dc",
+  "name": "Washington and Baltimore",
+  "status": "live",
+  "bbox": [
+   -78.05,
+   38.25,
+   -76.3,
+   39.75
+  ]
+ },
+ {
+  "id": "nyc",
+  "name": "New York City",
+  "status": "needs data",
+  "bbox": [
+   -74.3,
+   40.48,
+   -73.68,
+   40.95
+  ]
+ },
+ {
+  "id": "chicago",
+  "name": "Chicago",
+  "status": "needs data",
+  "bbox": [
+   -88.0,
+   41.64,
+   -87.52,
+   42.08
+  ]
+ },
+ {
+  "id": "boston",
+  "name": "Boston",
+  "status": "needs data",
+  "bbox": [
+   -71.3,
+   42.22,
+   -70.92,
+   42.48
+  ]
+ },
+ {
+  "id": "philadelphia",
+  "name": "Philadelphia",
+  "status": "needs data",
+  "bbox": [
+   -75.4,
+   39.85,
+   -74.95,
+   40.14
+  ]
+ },
+ {
+  "id": "sfbay",
+  "name": "San Francisco Bay Area",
+  "status": "needs data",
+  "bbox": [
+   -122.6,
+   37.25,
+   -121.75,
+   38.0
+  ]
+ },
+ {
+  "id": "seattle",
+  "name": "Seattle",
+  "status": "needs data",
+  "bbox": [
+   -122.48,
+   47.48,
+   -122.15,
+   47.78
+  ]
+ },
+ {
+  "id": "portland",
+  "name": "Portland",
+  "status": "needs data",
+  "bbox": [
+   -122.85,
+   45.4,
+   -122.45,
+   45.65
+  ]
+ },
+ {
+  "id": "losangeles",
+  "name": "Los Angeles",
+  "status": "needs data",
+  "bbox": [
+   -118.7,
+   33.7,
+   -117.9,
+   34.35
+  ]
+ },
+ {
+  "id": "minneapolis",
+  "name": "Minneapolis and St. Paul",
+  "status": "needs data",
+  "bbox": [
+   -93.55,
+   44.8,
+   -92.95,
+   45.1
+  ]
+ },
+ {
+  "id": "denver",
+  "name": "Denver",
+  "status": "needs data",
+  "bbox": [
+   -105.2,
+   39.55,
+   -104.7,
+   39.92
+  ]
+ },
+ {
+  "id": "pittsburgh",
+  "name": "Pittsburgh",
+  "status": "needs data",
+  "bbox": [
+   -80.2,
+   40.3,
+   -79.8,
+   40.6
+  ]
+ }
+]

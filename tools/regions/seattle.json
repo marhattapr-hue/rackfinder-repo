@@ -1,0 +1,31 @@
+{
+ "name": "Seattle",
+ "bbox": [
+  -122.48,
+  47.48,
+  -122.15,
+  47.78
+ ],
+ "lat0": 47.61,
+ "addr_areas": [
+  [
+   -122.44,
+   47.49,
+   -122.24,
+   47.74
+  ]
+ ],
+ "cores": [
+  [
+   -122.335,
+   47.607,
+   1
+  ]
+ ],
+ "osm_extracts": [
+  "washington"
+ ],
+ "live": "OneBusAway Puget Sound (free key)",
+ "status": "needs data",
+ "id": "seattle"
+}

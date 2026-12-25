@@ -1,0 +1,42 @@
+{
+ "name": "Minneapolis and St. Paul",
+ "bbox": [
+  -93.55,
+  44.8,
+  -92.95,
+  45.1
+ ],
+ "lat0": 44.97,
+ "addr_areas": [
+  [
+   -93.33,
+   44.89,
+   -93.19,
+   45.05
+  ],
+  [
+   -93.21,
+   44.89,
+   -93.0,
+   45.0
+  ]
+ ],
+ "cores": [
+  [
+   -93.27,
+   44.978,
+   1
+  ],
+  [
+   -93.094,
+   44.948,
+   0.6
+  ]
+ ],
+ "osm_extracts": [
+  "minnesota"
+ ],
+ "live": "Metro Transit NexTrip API",
+ "status": "needs data",
+ "id": "minneapolis"
+}
