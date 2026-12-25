@@ -1,5 +1,5 @@
 /*
- * Rackfinder community server: a Cloudflare Worker with a D1 database.
+ * UrbaNavi community server (formerly Rackfinder): a Cloudflare Worker with a D1 database.
  *
  * It stores what riders suggest (rack moves, rack types, new racks,
  * street layouts, new paths) and the anonymous positions of riders who
@@ -10,15 +10,18 @@
  * outnumber reports), or when the moderator approves it. Three reports
  * that outnumber confirmations hide it.
  *
- * Points (gamification): trips you finish with real GPS, rides you share with "I'm on board", riders who
- * catch a bus or train thanks to your shared position, and accepted map fixes earn points. The server works
- * out every award itself, with daily caps and speed checks, so points can't simply be claimed.
+ * Citypoints (gamification): trips you finish with real GPS, rides you share with "I'm on board", riders who
+ * catch a bus or train thanks to your shared position, and accepted map fixes earn Citypoints. The server works
+ * out every award itself, with daily caps and speed checks, so they can't simply be claimed.
+ * Wayscore: 0-100 each week (Monday start) for how smart your trips were: green share of distance 40,
+ * days active 25, km on foot or bike 15, community (helps, shared minutes, map fixes, reviews) 20.
+ * The weekly leaderboard ranks Wayscore. Its two columns are added automatically on first use.
  *
  * Setup is in DEPLOY.md, sections 8 and 12. Bindings this Worker expects:
  *   DB         a D1 database (run schema.sql in it once)
  *   ADMIN_KEY  a secret you choose, for approving and rejecting edits
  *   ORIGINS    optional: comma-separated sites allowed to call it,
- *              e.g. "https://rackfinder.pages.dev" (default: any)
+ *              e.g. "https://rackfinder-site.pages.dev,https://urbanavi.app" (default: any)
  */
 
 const KINDS = ["rack-move", "rack-type", "rack-new", "rack-gone", "street", "path"];
@@ -101,15 +104,41 @@ async function handle(dev) {   // a stable anonymous handle for a shared ride; i
   return [...new Uint8Array(d)].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 async function profile(env, dev) {
-  return (await env.DB.prepare("SELECT * FROM points WHERE dev = ?1").bind(dev).first()) || { dev, total: 0, week: 0, wk: thisWeek(), nick: "", board: 0, streak: 0, lastday: 0, stats: "{}" };
+  return (await env.DB.prepare("SELECT * FROM points WHERE dev = ?1").bind(dev).first()) || { dev, total: 0, week: 0, wk: thisWeek(), nick: "", board: 0, streak: 0, lastday: 0, stats: "{}", wsd: "{}", wscore: 0 };
 }
+/* Wayscore columns: added once per running copy, so an older database needs no manual SQL */
+let SCHEMA_OK = false;
+async function ensureSchema(env) {
+  if (SCHEMA_OK) return;
+  for (const q of ["ALTER TABLE points ADD COLUMN wsd TEXT NOT NULL DEFAULT '{}'", "ALTER TABLE points ADD COLUMN wscore INTEGER NOT NULL DEFAULT 0", "CREATE INDEX IF NOT EXISTS points_ws ON points (wk, wscore)"]) {
+    try { await env.DB.prepare(q).run(); } catch (e) { /* already there */ }
+  }
+  SCHEMA_OK = true;
+}
+function wayscore(W) {
+  W = W || {}; const km = W.km || {}; let tot = 0, green = 0, move = 0;
+  for (const k in km) { tot += km[k]; if (k !== "drive") green += km[k]; if (k === "walk" || k === "bike" || k === "ebike") move += km[k]; }
+  const g = tot > 0 ? Math.round(40 * green / tot) : 0, a = Math.min(5, (W.days || []).length) * 5;
+  const m = Math.round(Math.min(15, move / 20 * 15));
+  const c = Math.round(Math.min(20, (W.helps || 0) * 4 + (W.shares || 0) / 15 + (W.edits || 0) * 4 + (W.votes || 0) * 0.5));
+  return { score: g + a + m + c, green: g, active: a, move: m, community: c };
+}
+function weekData(P) { let W = {}; try { W = JSON.parse(P.wsd || "{}"); } catch (e) { } return W.wk === thisWeek() ? W : { wk: thisWeek(), km: {}, days: [] }; }
 async function todayPts(env, dev, kinds) {
   const r = await env.DB.prepare("SELECT COALESCE(SUM(pts), 0) AS n FROM ledger WHERE dev = ?1 AND day = ?2 AND kind IN (" + kinds.map((k) => "'" + k + "'").join(",") + ")").bind(dev, today()).first();
   return r ? r.n : 0;
 }
 // adds points (capped), updates totals, weekly score, streak and stats; returns what was actually added
-async function award(env, dev, kind, pts, note, statFn) {
+async function award(env, dev, kind, pts, note, statFn, tripKm) {
+  await ensureSchema(env);
   const P = await profile(env, dev), wk = thisWeek(), day = today();
+  const W = weekData(P);
+  if (kind === "trip") { if (!W.days.includes(day)) W.days.push(day); for (const k in tripKm || {}) W.km[k] = Math.round(((W.km[k] || 0) + tripKm[k]) * 100) / 100; }
+  else if (kind === "share") W.shares = (W.shares || 0) + 1;
+  else if (kind === "help") W.helps = (W.helps || 0) + 1;
+  else if (kind === "edit") W.edits = (W.edits || 0) + 1;
+  else if (kind === "vote") W.votes = (W.votes || 0) + 1;
+  const ws = wayscore(W).score;
   pts = Math.max(0, Math.round(pts));
   const stats = JSON.parse(P.stats || "{}");
   if (statFn) statFn(stats);
@@ -118,8 +147,8 @@ async function award(env, dev, kind, pts, note, statFn) {
   const lastday = kind === "trip" ? day : P.lastday;
   const week = (P.wk === wk ? P.week : 0) + pts;
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO points (dev, total, week, wk, nick, board, streak, lastday, stats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(dev) DO UPDATE SET total = ?2, week = ?3, wk = ?4, streak = ?7, lastday = ?8, stats = ?9")
-      .bind(dev, P.total + pts, week, wk, P.nick || "", P.board || 0, streak, lastday, JSON.stringify(stats)),
+    env.DB.prepare("INSERT INTO points (dev, total, week, wk, nick, board, streak, lastday, stats, wsd, wscore) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) ON CONFLICT(dev) DO UPDATE SET total = ?2, week = ?3, wk = ?4, streak = ?7, lastday = ?8, stats = ?9, wsd = ?10, wscore = ?11")
+      .bind(dev, P.total + pts, week, wk, P.nick || "", P.board || 0, streak, lastday, JSON.stringify(stats), JSON.stringify(W), ws),
     env.DB.prepare("INSERT INTO ledger (dev, ts, day, kind, pts, note) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(dev, Date.now(), day, kind, pts, String(note || "").slice(0, 120)),
   ]);
   return pts;
@@ -150,7 +179,7 @@ export default {
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "");
     const admin = env.ADMIN_KEY && req.headers.get("X-Admin-Key") === env.ADMIN_KEY;
     try {
-      if (p === "" || p === "/health") return json(req, env, { ok: true, name: "rackfinder-community" });
+      if (p === "" || p === "/health") return json(req, env, { ok: true, name: "urbanavi-community" });
 
       if (p === "/edits" && req.method === "GET") {
         const since = Number(url.searchParams.get("since")) || 0, dev = url.searchParams.get("dev");
@@ -240,10 +269,11 @@ export default {
       if (p === "/points" && req.method === "GET") {
         const dev = url.searchParams.get("dev");
         if (!okId(dev)) return json(req, env, { error: "bad request" }, 400);
+        await ensureSchema(env);
         const P = await profile(env, dev), st = JSON.parse(P.stats || "{}");
         const { results } = await env.DB.prepare("SELECT ts, kind, pts, note FROM ledger WHERE dev = ?1 ORDER BY ts DESC LIMIT 20").bind(dev).all();
         return json(req, env, { total: P.total, week: P.wk === thisWeek() ? P.week : 0, today: await todayPts(env, dev, ["trip", "share", "help", "helped", "edit", "vote"]),
-          level: levelOf(P.total), streak: P.lastday >= today() - 1 ? P.streak : 0, stats: st, badges: badgesOf(st, P.streak), nick: P.nick || "", board: !!P.board, recent: results });
+          level: levelOf(P.total), streak: P.lastday >= today() - 1 ? P.streak : 0, stats: st, badges: badgesOf(st, P.streak), nick: P.nick || "", board: !!P.board, recent: results, wayscore: wayscore(weekData(P)) });
       }
       if (p === "/points/trip" && req.method === "POST") {
         const b = await req.json(), t = b.trip || {};
@@ -271,9 +301,9 @@ export default {
           st.trips = (st.trips || 0) + 1; st.boards = (st.boards || 0) + boards; st.km = st.km || {};
           for (const k in add) st.km[k] = Math.round(((st.km[k] || 0) + add[k]) * 10) / 10;
           st.bestStreak = Math.max(st.bestStreak || 0, P0.lastday === today() - 1 ? P0.streak + 1 : 1);
-        });
+        }, add);
         const P = await profile(env, b.dev);
-        return json(req, env, { points: got, total: P.total, level: levelOf(P.total) });
+        return json(req, env, { points: got, total: P.total, level: levelOf(P.total), wayscore: wayscore(weekData(P)) });
       }
       if (p === "/crowd/used" && req.method === "POST") {
         // a rider caught a bus or train they saw from another rider's shared position: both earn points
@@ -295,14 +325,18 @@ export default {
         const b = await req.json();
         if (!okId(b.dev)) return json(req, env, { error: "bad request" }, 400);
         const nick = typeof b.nick === "string" ? b.nick.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 20) : "";
+        await ensureSchema(env);
         const P = await profile(env, b.dev);
         await env.DB.prepare("INSERT INTO points (dev, total, week, wk, nick, board, streak, lastday, stats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) ON CONFLICT(dev) DO UPDATE SET nick = ?5, board = ?6")
           .bind(b.dev, P.total, P.week, P.wk, nick, b.board && nick ? 1 : 0, P.streak, P.lastday, P.stats || "{}").run();
         return json(req, env, { ok: true, nick, board: !!(b.board && nick) });
       }
       if (p === "/leaderboard" && req.method === "GET") {
-        const { results } = await env.DB.prepare("SELECT nick, week FROM points WHERE board = 1 AND wk = ?1 AND week > 0 ORDER BY week DESC LIMIT 20").bind(thisWeek()).all();
-        return json(req, env, { week: thisWeek(), top: results });
+        // ranked by Wayscore (how smart the trips were); ?by=points ranks by weekly Citypoints instead
+        await ensureSchema(env);
+        const byPts = url.searchParams.get("by") === "points";
+        const { results } = await env.DB.prepare("SELECT nick, week, wscore FROM points WHERE board = 1 AND wk = ?1 AND (week > 0 OR wscore > 0) ORDER BY " + (byPts ? "week DESC, wscore DESC" : "wscore DESC, week DESC") + " LIMIT 20").bind(thisWeek()).all();
+        return json(req, env, { week: thisWeek(), by: byPts ? "points" : "wayscore", top: results });
       }
       return json(req, env, { error: "not found" }, 404);
     } catch (e) {

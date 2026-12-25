@@ -3,50 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c7a4b">
+<meta name="theme-color" content="#14202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Rackfinder">
+<meta name="apple-mobile-web-app-title" content="UrbaNavi">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Bike racks, bike lanes and turn-by-turn bike directions, walking and transit trips, live Metro and bus arrivals, and a speedometer, in Washington, DC">
+<meta name="description" content="UrbaNavi: urban navigation for every mode. Walk, bike, e-bike, transit and drive in 12 US cities, with bike parking, lane guidance, live riders, Citypoints and a weekly Wayscore.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
-<title>Rackfinder</title>
+<title>UrbaNavi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* Layout: full-height map app. Header, map with floating filters, right detail panel, footer bar. Panel becomes a bottom sheet on phones. */
 :root {
-  --bg: #f1f4f0;
-  --panel: #ffffff;
-  --ink: #15221b;
-  --muted: #5a6b61;
-  --line: #d8e0d9;
-  --accent: #1c7a4b;
-  --accent-ink: #ffffff;
-  --sel: #2461c8;
-  --map: #efede6;
-  --water: #b9d6ee; --parkc: #d4e6c8; --road: #ffffff; --roadmajor: #fbe9b8; --roadcase: #cfcac0; --pathc: #a7b8a0; --label: #4a4f48;
-  --grid: #cfd8d0;
-  --dim: #a9b5ac;
-  --warn: #9a5b00;
+  --bg: #f3f5f8; --panel: #ffffff; --ink: #14202b; --muted: #5a6878; --line: #dce2ea;
+  --accent: #168a52; --accent-ink: #ffffff; --sel: #2563c9; --map: #edf0f2; --grid: #d4dbe3; --dim: #a8b3bf; --warn: #9a5b00;
+  --water: #b7d3ea; --parkc: #d3e8cf; --road: #ffffff; --roadmajor: #fde7b0; --roadcase: #cdd3da; --pathc: #a3b9a8; --label: #46505c;
+  --navy: #14202b; --navy-2: #0b141c; --on-navy: #eef3f7; --on-navy-muted: #9fb0c0;
+  --brand: #2fbf7a; --brand-ink: #0d1a14; --amber: #f5b83d; --red: #e5484d;
   --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1511; --panel: #17201a; --ink: #e5efe7; --muted: #97aa9d; --line: #29372d;
-    --accent: #4cc58a; --accent-ink: #0b160f; --sel: #6aa6ff; --map: #141a17; --grid: #1c2820; --dim: #46554b; --warn: #e0a54a;
-    --water: #17314a; --parkc: #1b2e1f; --road: #2a322d; --roadmajor: #3a3a2c; --roadcase: #0d1210; --pathc: #3d5144; --label: #9fb0a5;
+    --bg: #0b1218; --panel: #121c25; --ink: #e6edf3; --muted: #93a3b3; --line: #233241;
+    --accent: #2fbf7a; --accent-ink: #08140e; --sel: #7fb0ff; --map: #0f171e; --grid: #18242f; --dim: #3e4f5f; --warn: #f5b83d;
+    --water: #15304a; --parkc: #15291f; --road: #263340; --roadmajor: #3d3a2a; --roadcase: #070b0f; --pathc: #35504a; --label: #9aabbb;
+    --navy: #0e1821; --navy-2: #08111a; --on-navy: #eef3f7; --on-navy-muted: #93a6b8;
+    --brand: #2fbf7a; --brand-ink: #0d1a14; --amber: #f5b83d; --red: #ff5c61;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1511; --panel: #17201a; --ink: #e5efe7; --muted: #97aa9d; --line: #29372d;
-  --accent: #4cc58a; --accent-ink: #0b160f; --sel: #6aa6ff; --map: #141a17; --grid: #1c2820; --dim: #46554b; --warn: #e0a54a;
-  --water: #17314a; --parkc: #1b2e1f; --road: #2a322d; --roadmajor: #3a3a2c; --roadcase: #0d1210; --pathc: #3d5144; --label: #9fb0a5;
+  --bg: #0b1218; --panel: #121c25; --ink: #e6edf3; --muted: #93a3b3; --line: #233241;
+  --accent: #2fbf7a; --accent-ink: #08140e; --sel: #7fb0ff; --map: #0f171e; --grid: #18242f; --dim: #3e4f5f; --warn: #f5b83d;
+  --water: #15304a; --parkc: #15291f; --road: #263340; --roadmajor: #3d3a2a; --roadcase: #070b0f; --pathc: #35504a; --label: #9aabbb;
+  --navy: #0e1821; --navy-2: #08111a; --on-navy: #eef3f7; --on-navy-muted: #93a6b8;
+  --brand: #2fbf7a; --brand-ink: #0d1a14; --amber: #f5b83d; --red: #ff5c61;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -190,7 +186,7 @@ textarea.csv { width: 100%; min-height: 180px; font: 12px/1.4 ui-monospace, Menl
 .rt { gap: 10px; }
 .rt .pt { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; }
 .rt .badge { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--font-body); color: #fff; }
-.rt .badge.a { background: #1c7a4b; } .rt .badge.b { background: #d6403f; }
+.rt .badge.a { background: #168a52; } .rt .badge.b { background: #e5484d; }
 .rt .ptl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .sumrow { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
@@ -225,7 +221,7 @@ button.stepbtn:hover { background: var(--bg); }
 .alt .ad { color: var(--muted); }
 .alt .al { grid-column: 1 / -1; }
 .alts .btn.primary { padding: 10px 14px; font-weight: 600; }
-.navtop { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; z-index: 8; padding: 12px 14px; border-radius: 16px; background: #0f3d2a; color: #fff; box-shadow: 0 8px 28px rgb(0 0 0 / 0.35); max-width: 560px; overflow: hidden; }
+.navtop { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; z-index: 8; padding: 12px 14px; border-radius: 16px; background: var(--navy); color: #fff; box-shadow: 0 8px 28px rgb(0 0 0 / 0.35); max-width: 560px; overflow: hidden; }
 .nvmain { display: flex; gap: 14px; align-items: center; }
 .nvicon { flex: none; width: 56px; height: 56px; }
 .nvtxt { min-width: 0; display: grid; gap: 2px; justify-items: start; }
@@ -233,15 +229,22 @@ button.stepbtn:hover { background: var(--bg); }
 .nvtext { font-size: 17px; font-weight: 600; line-height: 1.25; }
 .navtop .chip { margin-top: 4px; border-color: rgb(255 255 255 / 0.6); color: #fff; background: rgb(255 255 255 / 0.12); }
 .mlybox { margin-top: 8px; }
-.nvcrowd { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(47, 125, 91, .18); }
+.nvcrowd { margin-top: 6px; padding: 6px 10px; border-radius: 8px; background: rgb(47 191 122 / 0.18); border-left: 3px solid var(--brand); }
+.brand .unlogo { width: 32px; height: 32px; flex: none; }
+.wsrow { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 14px; }
+.wsring { width: 72px; height: 72px; }
+.wsring .wsbg { fill: none; stroke: var(--line); stroke-width: 7; }
+.wsring .wsfg { fill: none; stroke: #2fbf7a; stroke-width: 7; stroke-linecap: round; }
+.wsring text { font: 700 20px/1 var(--font-display, system-ui); fill: currentColor; }
+.wsparts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 2px 10px; margin-top: 4px; }
 .rwlv { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
-.rwbadge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 var(--font-display); background: var(--accent, #1f7a52); color: #fff; }
+.rwbadge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 700 22px/1 var(--font-display); background: var(--accent); color: #fff; }
 .rwbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
-.rwbar i { display: block; height: 100%; background: var(--accent, #1f7a52); }
+.rwbar i { display: block; height: 100%; background: var(--accent); }
 .rwstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
 .rwbadges { display: flex; flex-wrap: wrap; gap: 6px; }
 .rwb { padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.rwb.on { color: inherit; border-color: var(--accent, #1f7a52); }
+.rwb.on { color: inherit; border-color: var(--accent); }
 .rwhow li, .rwrecent li { margin: 4px 0; }
 .adbox { margin-top: 14px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; font-size: 13px; }
 .adtag { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
@@ -259,14 +262,14 @@ button.stepbtn:hover { background: var(--bg); }
 .tlwrap.big .tl svg { width: 26px; height: 26px; }
 .tlwrap.big .tladv { color: #d5e6dc; }
 .nvtl { margin: 8px 0 0; }
-.nvthen { margin: 10px -14px -12px; padding: 7px 14px; background: #0a2c1e; font-size: 13px; }
+.nvthen { margin: 10px -14px -12px; padding: 7px 14px; background: var(--navy-2); font-size: 13px; }
 .navlane { position: absolute; left: 12px; bottom: 150px; z-index: 8; width: 220px; padding: 8px; display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); }
 .navbot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; gap: 10px; padding: 12px max(16px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18); }
 .navbot .spread { justify-content: space-between; }
 .nveta { font: 700 22px/1.1 var(--font-display); }
 .navbot input[type=range] { flex: 1; min-width: 80px; accent-color: var(--accent); }
 .navbot select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.btn.endbtn { background: #d6403f; border-color: #d6403f; color: #fff; }
+.btn.endbtn { background: #e5484d; border-color: #e5484d; color: #fff; }
 .pillbtn { position: absolute; right: 12px; bottom: 150px; z-index: 8; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
 .app.nav .bar, .app.nav .foot, .app.nav .filters, .app.nav aside.side, .app.nav .nobase, .app.nav .scale { display: none; }
 .app.nav .zoom { top: 170px; }
@@ -354,6 +357,40 @@ button.stepbtn:hover { background: var(--bg); }
 .rtgo { flex-wrap: nowrap; }
 .rtgo .btn { flex: 1; padding-block: 12px; font-weight: 600; }
 .diagram .rider { pointer-events: none; }
+
+/* ===== UrbaNavi look (matches the logo) ===== */
+.bar { background: var(--navy); color: var(--on-navy); border-bottom: 1px solid var(--navy-2); box-shadow: inset 0 -3px 0 -1px var(--brand); }
+.brand h1 { color: #fff; } .brand p { color: var(--on-navy-muted); }
+.brand .unlogo { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); border-radius: 8px; }
+.bar .count { color: var(--on-navy-muted); } .bar .count b { color: #fff; }
+.bar .search > svg { color: var(--on-navy-muted); }
+.bar .search input { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.16); color: #fff; }
+.bar .search input::placeholder { color: var(--on-navy-muted); }
+.bar .search input:focus { background: rgb(255 255 255 / 0.14); border-color: var(--brand); outline: none; }
+.bar .sugg { color: var(--ink); }
+.foot { background: var(--navy); color: var(--on-navy); border-top: 1px solid var(--navy-2); }
+.foot button { color: var(--on-navy); }
+.foot button:hover { background: rgb(255 255 255 / 0.08); }
+.foot button[aria-pressed="true"], .foot button[aria-expanded="true"] { background: rgb(47 191 122 / 0.16); border-color: transparent; color: var(--brand); }
+.foot a, .foot .muted, .foot small { color: var(--on-navy-muted); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.endbtn { background: var(--red); border-color: var(--red); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--brand); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: none; } }
+.sec > h2 { font-family: var(--font-display); letter-spacing: -0.005em; }
+.sec > h2::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); margin-right: 8px; flex: none; }
+.sec > h2[data-col] { justify-content: flex-start; } .sec > h2[data-col]::after { margin-left: auto; }
+.navtop { border: 1px solid rgb(255 255 255 / 0.08); box-shadow: 0 10px 30px rgb(8 17 26 / 0.45), inset 0 3px 0 var(--brand); }
+.navtop .nvdist { color: var(--brand); }
+dialog .dh { border-bottom: 3px solid var(--brand); }
+.rwbadge { background: var(--navy); color: var(--amber); box-shadow: inset 0 0 0 3px var(--brand); }
+.rwbar i { background: linear-gradient(90deg, var(--brand), var(--amber)); }
+.rwb.on { border-color: var(--amber); }
+.wsring .wsfg { stroke: var(--brand); }
+.chip.warn, .warnbox { border-color: var(--amber); }
+.adbox { border-left: 3px solid var(--amber); }
 </style>
 </head>
 <body>
@@ -362,9 +399,9 @@ button.stepbtn:hover { background: var(--bg); }
 <div class="app">
   <header class="bar">
     <div class="brand">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 27V13a5 5 0 0 1 10 0v14"/><path d="M15 27V13a5 5 0 0 1 10 0v14"/><path d="M3 27h26"/></svg>
+      <svg class="unlogo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14202b"/><path d="M13 49 C18 27 27 24 32 34 S45 38 51 16" fill="none" stroke="#2fbf7a" stroke-width="5.5" stroke-linecap="round"/><circle cx="13" cy="49" r="4.6" fill="#fff"/><circle cx="32" cy="34" r="4.6" fill="#e5484d"/><circle cx="51" cy="16" r="5.4" fill="#f5b83d"/></svg>
       <div>
-        <h1>Rackfinder</h1>
+        <h1>UrbaNavi</h1>
         <p>Bike racks, lanes and transit around Washington and Baltimore</p>
       </div>
     </div>
@@ -498,11 +535,11 @@ button.stepbtn:hover { background: var(--bg); }
     <button id="bFilter" class="mobonly" title="Filter racks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h12l-4.5 5.5V13l-3-1.5V8.5z"/></svg><span class="lbl">Filter</span></button>
     <button id="bAnc" title="Racks by neighborhood"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13V8M6 13V3M10 13V6M14 13V9"/></svg><span class="lbl">By neighborhood</span></button>
     <button id="bExport" title="Copy rack data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg><span class="lbl">Get data</span></button>
-    <button id="bRewards" title="Your points"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg><span class="lbl">Points</span></button>
+    <button id="bRewards" title="Citypoints and Wayscore"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg><span class="lbl">Citypoints</span></button>
     <span class="grow"></span>
     <button id="bMore" aria-expanded="false" title="About and help"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.1"/></svg><span class="lbl">About</span></button>
     <div class="menu" id="moreMenu" hidden>
-      <button data-dlg="dAbout">About Rackfinder</button>
+      <button data-dlg="dAbout">About UrbaNavi</button>
       <button data-dlg="dHow">How it works</button>
       <button data-dlg="dPrivacy">Privacy</button>
       <button data-dlg="dContact">Contact</button>
@@ -513,10 +550,10 @@ button.stepbtn:hover { background: var(--bg); }
 <dialog id="dLive">
   <div class="dh"><h2>Live buses and trains</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>Rackfinder can show real-time Metrorail and Metrobus departures, service alerts and where buses and trains are right now. The data comes from WMATA, which asks each app to use its own free key.</p>
+    <p>UrbaNavi can show real-time Metrorail and Metrobus departures, service alerts and where buses and trains are right now. The data comes from WMATA, which asks each app to use its own free key.</p>
     <p class="small">To get a key: make a free account at developer.wmata.com, open Products, subscribe to <b>Default Tier</b>, then copy the <b>Primary key</b> from your profile page.</p>
     <label class="field"><span>WMATA API key</span><input id="lvKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="lvHelp"></label>
-    <label class="field"><span>Or the address of your proxy (optional)</span><input id="lvProxy" type="url" inputmode="url" placeholder="https://rackfinder-live.example.workers.dev" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Or the address of your proxy (optional)</span><input id="lvProxy" type="url" inputmode="url" placeholder="https://urbanavi-live.example.workers.dev" autocomplete="off" spellcheck="false"></label>
     <p class="small muted" id="lvHelp">The key is saved only in this browser on this device. If the test below says the request was blocked, set up the free proxy described in DEPLOY.md and paste its address instead of the key. Live data doesn't work in the Claude preview, which blocks outside requests.</p>
     <div class="small" id="lvMsg" role="status"></div>
     <div class="row"><button class="btn primary" id="lvSave">Save and test</button><button class="btn" id="lvClear">Remove</button></div>
@@ -571,14 +608,14 @@ button.stepbtn:hover { background: var(--bg); }
   <div class="db">
     <div id="boList" class="bolist"></div>
     <div class="small" id="boNote" role="status"></div>
-    <p class="small muted" style="margin:0">While you ride, Rackfinder sends your position and the line every 15 seconds, with no name or account. Other riders see the vehicle on the map. Positions disappear after 3 minutes and are deleted within 5. Sharing stops when you tap Stop or after 2 hours.</p>
+    <p class="small muted" style="margin:0">While you ride, UrbaNavi sends your position and the line every 15 seconds, with no name or account. Other riders see the vehicle on the map. Positions disappear after 3 minutes and are deleted within 5. Sharing stops when you tap Stop or after 2 hours.</p>
   </div>
 </dialog>
 <dialog id="dCm">
   <div class="dh"><h2>Community settings</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
     <p class="small" id="cmMsg" role="status"></p>
-    <label class="field"><span>Community server address</span><input id="cmUrl" type="url" inputmode="url" placeholder="https://rackfinder-community.example.workers.dev" autocomplete="off" spellcheck="false"></label>
+    <label class="field"><span>Community server address</span><input id="cmUrl" type="url" inputmode="url" placeholder="https://urbanavi-community.example.workers.dev" autocomplete="off" spellcheck="false"></label>
     <label class="field"><span>Mapillary client token, for street photos (optional)</span><input id="mlyTok" type="password" autocomplete="off" spellcheck="false" placeholder="MLY|..."></label>
     <label class="field"><span>Moderator key (only for you, optional)</span><input id="cmKey" type="password" autocomplete="off" spellcheck="false"></label>
     <div class="row"><button class="btn primary" id="cmSave">Save and test</button><button class="btn" id="cmNewId">New anonymous ID</button></div>
@@ -631,13 +668,13 @@ button.stepbtn:hover { background: var(--bg); }
   </div>
 </dialog>
 <dialog id="dRewards" aria-labelledby="rwH">
-  <div class="dh"><h2 id="rwH">Your points</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="dh"><h2 id="rwH">Citypoints and Wayscore</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db" id="rwBody"></div>
 </dialog>
 <dialog id="dAbout">
-  <div class="dh"><h2>About Rackfinder</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="dh"><h2>About UrbaNavi</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>Rackfinder shows where public bike racks are, so you can plan a ride knowing there is somewhere to lock up when you arrive.</p>
+    <p>UrbaNavi (formerly Rackfinder) is urban navigation for every mode: walking, biking, e-bikes, transit and driving. It started by showing where public bike racks are, so you can plan a ride knowing there is somewhere to lock up when you arrive.</p>
     <p>It rebuilds the idea behind RackSpotter, a crowdsourced inventory of bike parking created for BikeArlington. This version maps the District of Columbia's public bike rack dataset: 3,980 rack locations, each with a neighborhood (ANC) when the city recorded one.</p>
     <p>Planners can use the rack list and neighborhood counts to see where parking is thin. Riders can tag the rack type and number of spaces for racks they use.</p>
     <h3>Region</h3>
@@ -658,7 +695,7 @@ button.stepbtn:hover { background: var(--bg); }
     <h3>Where to ride</h3>
     <p>Each step's street diagram shows a small rider in the part of the street to use: the bike lane, the protected track, your side of a two-way track or trail, the contraflow lane, or near the curb when there's no bike lane. Press Preview to watch the route play before you go.</p>
     <h3>Bike parking</h3>
-    <p>For Bike trips, Rackfinder ends the ride at the closest public bike rack within about a quarter mile of your destination, shown as a green P, then gives walking directions for the rest. Turn this off with the checkbox under the trip types. Directions start from your location when you allow it.</p>
+    <p>For Bike trips, UrbaNavi ends the ride at the closest public bike rack within about a quarter mile of your destination, shown as a green P, then gives walking directions for the rest. Turn this off with the checkbox under the trip types. Directions start from your location when you allow it.</p>
     <h3>Coverage</h3>
     <p>The map covers the Washington and Baltimore region: from Fredericksburg to north of Baltimore, and from Martinsburg, West Virginia to Annapolis. Streets and paths load as you move around the map or plan a trip, and stay saved on your phone for next time. Bike racks and bike lanes in DC come from the city's own data. Outside DC they come from OpenStreetMap, which has fewer racks mapped. House-number search works in DC, Arlington, Alexandria and Baltimore City; elsewhere, search for places, streets and intersections. Bike-only trips are planned up to about 45 miles, and walking trips up to about 15 miles.</p>
     <h3>Walk, bike or take transit</h3>
@@ -670,15 +707,15 @@ button.stepbtn:hover { background: var(--bg); }
     <h3>Speedometer</h3>
     <p>Tap the gauge button on the map to turn the speedometer on or off. It shows your current speed and whether you're walking, biking or on transit. During directions it records the whole trip, and at the end it shows a summary: total time, distance, average speed, moving average, top speed, a speed chart, and a line for each of walking, biking and transit. Turned on without directions, it tracks any trip and guesses the mode from your speed. Tap the unit to switch between mph and km/h. Underground, GPS can drop out, so speeds on Metro may show as gaps.</p>
     <h3>Bike + transit</h3>
-    <p>In Directions, choose Bike+Transit. Rackfinder finds trips that ride to a Metrorail station, Metrobus stop or a MARC/VRE platform, bring the bike on board, and ride the rest of the way. Choose which services to use, and leave now or at a set time. Each option shows how the trip splits between bike and transit, with a bar colored by line. The route lists where to board, how many stops to ride, where to get off, and the rules for bikes on that service, with a link to the agency page.</p>
+    <p>In Directions, choose Bike+Transit. UrbaNavi finds trips that ride to a Metrorail station, Metrobus stop or a MARC/VRE platform, bring the bike on board, and ride the rest of the way. Choose which services to use, and leave now or at a set time. Each option shows how the trip splits between bike and transit, with a bar colored by line. The route lists where to board, how many stops to ride, where to get off, and the rules for bikes on that service, with a link to the agency page.</p>
     <p>Lines and stops come from OpenStreetMap. Waits and ride times use typical service frequencies for the time of day, not a published timetable, and there are no live arrivals. Check the agency's trip planner before you leave. Only the part of each line inside the District is included, so MARC and VRE appear only at Union Station and L'Enfant Plaza. Circulator and Amtrak are not included.</p>
     <h3>Turn-by-turn navigation</h3>
     <p>Press Start. The map turns to face your direction of travel, a green banner shows the next turn with its distance, and a panel shows the lane layout you are riding in. The bottom bar shows arrival time, time left and distance left, with Overview, voice guidance and End. If the browser shares your location, the page follows you and reroutes if you leave the route by more than 60 m. Otherwise it runs a simulated ride that you can play, pause and scrub.</p>
     <p>Limits: no turn restrictions or traffic signals are modeled, street closures are not live, times are estimates, and the map cannot use your location in every view. Check signs on the street.</p>
     <h3>Install on iPhone</h3>
     <p>Open the site in Safari, tap Share, then Add to Home Screen. It opens full screen and keeps working with a weak signal, because the map data is saved on the phone. Turn on Location for the site when asked. Keep the screen on while navigating, because iOS pauses web pages when the phone locks.</p>
-    <h3>Points</h3>
-    <p>Finish a trip with directions and your real location to earn points: walking earns the most, then biking and transit, with a bonus for mixing transit with walking or biking. Sharing the bus or train you're on earns points too, and more when another rider catches it thanks to you. Open Points at the bottom of the screen for your level, badges and the weekly leaderboard (nickname only, if you join).</p>
+    <h3>Citypoints and Wayscore</h3>
+    <p>Citypoints are what you earn and keep. Finish a trip with directions and your real location: walking earns the most, then biking and transit, with a bonus for mixing transit with walking or biking. Sharing the bus or train you're on earns Citypoints too, and more when another rider catches it thanks to you. Your level comes from your total. Wayscore is a fresh score from 0 to 100 every Monday for how smart your trips were: your share of green travel, days active, distance on foot or bike, and helping other riders. The weekly leaderboard ranks Wayscore, so a short walking commute can beat a long drive. Open Citypoints at the bottom of the screen (nickname only on the board, if you choose).</p>
     <div id="adAbout"></div>
     <h3>Data sources and how they load</h3>
     <p>Transit lines, stops, travel times, how often each line runs and fares come from the agencies' official GTFS timetables where the site has them (found through the Mobility Database), and from OpenStreetMap otherwise. Lane arrows come from OpenStreetMap, filled in from Mapillary street photos where it has none. Tap a step for a street photo of that spot (needs a free Mapillary token in Community settings). The app keeps every file it has downloaded and only fetches files that changed since your last visit.</p>
@@ -695,7 +732,7 @@ button.stepbtn:hover { background: var(--bg); }
     <h3>Riders sharing buses and trains</h3>
     <p>When you board, tap I'm on board (in Community, or in a ride step during directions) and pick your line. Other riders see a dashed ring on the map moving with you, and directions show how many riders are sharing that line and how far the nearest is from your stop.</p>
     <h3>Fold sections</h3>
-    <p>Tap any heading in the side panel to fold or unfold that section. Rackfinder remembers your choice.</p>
+    <p>Tap any heading in the side panel to fold or unfold that section. UrbaNavi remembers your choice.</p>
     <h3>Find racks</h3>
     <p>Drag the map to pan. Scroll, pinch or use the + and &minus; buttons to zoom. Zoom in far enough and each rack shows as a larger marker.</p>
     <h3>See details</h3>
@@ -711,8 +748,8 @@ button.stepbtn:hover { background: var(--bg); }
 <dialog id="dPrivacy">
   <div class="dh"><h2>Privacy</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>Rackfinder has no accounts. Notes you save with "Save to this browser" stay in this browser only, and clearing site data removes them.</p>
-    <p>Points are kept with the same random ID. If you choose a nickname and join the weekly leaderboard, only the nickname and your weekly points are shown. Ads, when the site shows them, appear only on the Points, neighborhood and About screens, never while you navigate; ad providers may use cookies as described in their own policies.</p>
+    <p>UrbaNavi has no accounts. Notes you save with "Save to this browser" stay in this browser only, and clearing site data removes them.</p>
+    <p>Citypoints and Wayscore are kept with the same random ID. If you choose a nickname and join the weekly leaderboard, only the nickname, your Wayscore and your weekly Citypoints are shown. Ads, when the site shows them, appear only on the Citypoints, neighborhood and About screens, never while you navigate; ad providers may use cookies as described in their own policies.</p>
     <p>Changes you share with the community (rack locations and types, street layouts, new paths) are sent with a random ID made on this device, not your name. Other riders see the change, not who sent it.</p>
     <p>"I'm on board" is off until you turn it on. While it's on, your position and the line you picked are sent every 15 seconds without your name, shown to others for 3 minutes, and deleted within 5. It stops when you tap Stop or after 2 hours.</p>
     <p>The rack locations are public city data. Links to street maps open another site in a new tab.</p>
@@ -721,7 +758,7 @@ button.stepbtn:hover { background: var(--bg); }
 <dialog id="dContact">
   <div class="dh"><h2>Contact</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>The original RackSpotter listed info@rackspotter.com for data requests. Replace this note with the contact address for Rackfinder once it is set up.</p>
+    <p>The original RackSpotter listed info@rackspotter.com for data requests. Replace this note with the contact address for UrbaNavi once it is set up.</p>
   </div>
 </dialog>
 <dialog id="dAnc">
@@ -1252,7 +1289,7 @@ button.stepbtn:hover { background: var(--bg); }
       var cx = x + b.w / 2;
       if (b.k === "curb") g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="var(--line)"/><text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">curb</text>';
       else if (b.k === "bike") g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="' + b.color + '" fill-opacity="' + (b.me ? 0.3 : 0.16) + '"' + (b.me ? ' stroke="' + b.color + '" stroke-width="2"' : "") + '/>' + (b.me ? arrow(cx + (b.w > 80 ? 22 : 18), b.dir, b.color) + rider(cx - 8, b.dir === "up" ? 56 : 38, b.color, b.dir === "down") : arrow(cx, b.dir, b.color)) + '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">' + b.label + "</text>";
-      else if (b.k === "car" && b.me) g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="var(--line)" fill-opacity="0.55"/><rect x="' + (x + 2) + '" y="' + y0 + '" width="58" height="' + (y1 - y0) + '" fill="#1c7a4b" fill-opacity="0.16" stroke="#1c7a4b" stroke-width="2" stroke-dasharray="4 3"/>' + arrow(x + 120, "up", "var(--muted)") + rider(x + 30, 56, "#1c7a4b") + '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">' + b.label + "</text>";
+      else if (b.k === "car" && b.me) g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="var(--line)" fill-opacity="0.55"/><rect x="' + (x + 2) + '" y="' + y0 + '" width="58" height="' + (y1 - y0) + '" fill="#168a52" fill-opacity="0.16" stroke="#168a52" stroke-width="2" stroke-dasharray="4 3"/>' + arrow(x + 120, "up", "var(--muted)") + rider(x + 30, 56, "#168a52") + '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">' + b.label + "</text>";
       else if (b.k === "car") g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="var(--line)" fill-opacity="0.55"/>' + arrow(cx, b.dir, "var(--muted)") + (b.shared ? '<circle cx="' + (cx + 22) + '" cy="46" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/><circle cx="' + (cx + 31) + '" cy="46" r="4" fill="none" stroke="var(--muted)" stroke-width="1.6"/>' : "") + '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">' + b.label + "</text>";
       else if (b.k === "posts") g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="none"/>' + [20, 38, 56, 72].map(function (yy) { return '<rect x="' + (x + 3) + '" y="' + yy + '" width="6" height="6" rx="1" fill="var(--ink)"/>'; }).join("");
       else if (b.k === "buffer") g += '<rect x="' + x + '" y="' + y0 + '" width="' + b.w + '" height="' + (y1 - y0) + '" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>';
@@ -1441,7 +1478,7 @@ button.stepbtn:hover { background: var(--bg); }
     footpath: { name: "Shared footpath", color: "#2f9e6a", text: "Use the shared footpath. Slow down for people walking." },
     shared: { name: "Shared lane", color: "#8a8f98", text: "Share the lane with cars." },
     road: { name: "Street", color: "#8a8f98", text: "Ride in the street with traffic." },
-    park: { name: "Bike parking", color: "#1c7a4b", text: "Lock your bike here, then walk the rest of the way." },
+    park: { name: "Bike parking", color: "#168a52", text: "Lock your bike here, then walk the rest of the way." },
     walk: { name: "Walk your bike", color: "#8a8f98", text: "Walk your bike. Don't ride in stations or on platforms." },
     transit: { name: "Transit", color: "#576a80", text: "Bikes are allowed on this service. See the rules below." },
     foot: { name: "Walk", color: "#7b8794", text: "Walk on sidewalks and use crosswalks." },
@@ -1944,7 +1981,7 @@ button.stepbtn:hover { background: var(--bg); }
       var far = tripFar();
       if ((tr.mode === "walk" && far > 25000) || (tr.mode === "bike" && far > 70000)) {
         route = null; alts = []; renderRoute(); schedule();
-        $("#rtStatus").textContent = tr.mode === "walk" ? "That's too far to walk. Try Transit." : "That's farther than Rackfinder plans bike-only trips (about 45 miles). Try Bike+Transit.";
+        $("#rtStatus").textContent = tr.mode === "walk" ? "That's too far to walk. Try Transit." : "That's farther than UrbaNavi plans bike-only trips (about 45 miles). Try Bike+Transit.";
         return;
       }
       if (!ensureTiles(tripTiles(), function () { computeAlts(noFit); }, "Loading map data for this trip\u2026")) { if (!nav.on) { route = null; alts = []; renderRoute(); schedule(); } return; }
@@ -2011,7 +2048,7 @@ button.stepbtn:hover { background: var(--bg); }
       h += '<li><button class="stepbtn" data-i="' + i + '">' + turnIcon(i ? s.turn : 0) + '<span class="stxt"><b>' + esc(s.text) + '</b><span class="small muted"> ' + fmtDist(s.dist) + '</span><br><span class="chip" style="--c:' + K.color + '">' + K.name + "</span>" + tlStepHtml(i) + "</span></button></li>";
     });
     tlLoad();
-    h += '<li><div class="stepbtn end"><svg class="tdir" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#d6403f"/></svg><span class="stxt"><b>Arrive at B</b></span></div></li>';
+    h += '<li><div class="stepbtn end"><svg class="tdir" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#e5484d"/></svg><span class="stxt"><b>Arrive at B</b></span></div></li>';
     ol.innerHTML = h; fc.hidden = true;
     var ru = $("#rtRules"), rh = (route.tr ? fareHtml(route) + (route.foot ? "" : rulesHtml(route)) + alertsHtml(route) : "") + (route.cost ? costHtml() : "") + ebHtml(route); ru.hidden = !rh; ru.innerHTML = rh;
   }
@@ -2070,10 +2107,10 @@ button.stepbtn:hover { background: var(--bg); }
     }
     if (route && route.park) {
       var px = sx(route.park.x), py = sy(route.park.y);
-      c.fillStyle = "#1c7a4b"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.rect(px - 10, py - 10, 20, 20); c.fill(); c.stroke();
+      c.fillStyle = "#168a52"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.rect(px - 10, py - 10, 20, 20); c.fill(); c.stroke();
       if (!rot) { c.fillStyle = "#fff"; c.font = "800 13px " + css("--font-body"); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("P", px, py + 0.5); }
     }
-    [["from", "A", "#1c7a4b"], ["to", "B", "#d6403f"]].forEach(function (q) {
+    [["from", "A", "#168a52"], ["to", "B", "#e5484d"]].forEach(function (q) {
       var p = endpoints[q[0]]; if (!p) return;
       if (nav.on && q[0] === "from") return;
       var x = sx(p.snap.x), y = sy(p.snap.y);
@@ -2085,7 +2122,7 @@ button.stepbtn:hover { background: var(--bg); }
   function drawPin(c, sx, sy) {
     if (!pin || nav.on) return;
     var x = sx(pin.x), y = sy(pin.y);
-    c.fillStyle = "#d6403f"; c.strokeStyle = "#fff"; c.lineWidth = 2;
+    c.fillStyle = "#e5484d"; c.strokeStyle = "#fff"; c.lineWidth = 2;
     c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - 4, y - 10, x - 11, y - 14, x - 11, y - 22); c.arc(x, y - 22, 11, Math.PI, 0); c.bezierCurveTo(x + 11, y - 14, x + 4, y - 10, x, y); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y - 22, 4, 0, 6.2832); c.fill();
   }
@@ -3091,7 +3128,7 @@ button.stepbtn:hover { background: var(--bg); }
      stretch of the trip is credited to walking, biking or transit by the step you are on. */
   var SPDMODE = {
     walk: { name: "Walking", color: "#7b8794" },
-    bike: { name: "Biking", color: "#1c7a4b" },
+    bike: { name: "Biking", color: "#168a52" },
     transit: { name: "Transit", color: "#2563eb" },
     vehicle: { name: "Transit or vehicle", color: "#8b5cf6" }
   };
@@ -3550,14 +3587,26 @@ button.stepbtn:hover { background: var(--bg); }
 
   loadBase();
   window.__rf = { get RW() { return RW; }, get cmState() { return cm; }, get tb() { return tb; }, get TL() { return TL; }, get net() { return net; },  tripFare: tripFare, get spd() { return spd; }, get live() { return live; }, spdFinish: spdFinish, spdToggle: spdToggle, walkRoute: walkRoute, liveApply: liveApply, get TR() { return TR; }, get tr() { return tr; }, setTrip: setTrip, computeAlts: computeAlts, setPoint: setPoint, rackXY: function (i) { return [X[i], Y[i]]; }, focusOn: focusOn, get route() { return route; }, get alts() { return alts; }, nav: nav, startNav: startNav, endNav: endNav, gpsFix: gpsFix, search: search, showPlace: showPlace, updateNav: updateNav, get P() { return P; } };
-  /* ================= points and rewards ================= */
-  // Walking, biking and transit earn the most; sharing your bus or train, and riders who catch it thanks to you, earn more.
+  /* ================= Citypoints and Wayscore ================= */
+  // Citypoints: what you earn and keep. Walking, biking and transit earn the most; sharing your bus or train,
+  // and riders who catch it thanks to you, earn more. Wayscore: 0-100 each week for how smart your trips were
+  // (share of green travel, days active, distance on foot or bike, helping the community). The leaderboard ranks Wayscore.
   // With the community server the server works out every award (caps and speed checks); otherwise points stay on this device.
   var RW = { local: null, data: null, trip: null, help: null, cfg: null };
   var RW_KM = { walk: 10, bike: 8, ebike: 6, transit: 6, drive: 1 };
   var RW_LEVELS = [[0, "Rookie"], [100, "Rider"], [300, "Commuter"], [700, "Navigator"], [1500, "Pathfinder"], [3000, "Local hero"], [6000, "Transit champion"], [12000, "Legend"]];
   try { RW.local = JSON.parse(localStorage.getItem("rf.pts") || "null"); } catch (e) { }
   if (!RW.local) RW.local = { total: 0, week: 0, wk: 0, trips: 0, km: {}, boards: 0, recent: [] };
+  /* Wayscore, the same formula as the community server: green share 40, days active 25, km on foot or bike 15, community 20 */
+  function rwWayscore(W) {
+    W = W || {}; var km = W.km || {}, tot = 0, green = 0, move = 0;
+    for (var k in km) { tot += km[k]; if (k !== "drive") green += km[k]; if (k === "walk" || k === "bike" || k === "ebike") move += km[k]; }
+    var g = tot > 0 ? Math.round(40 * green / tot) : 0, a = Math.min(5, (W.days || []).length) * 5;
+    var m = Math.round(Math.min(15, move / 20 * 15));
+    var c = Math.round(Math.min(20, (W.helps || 0) * 4 + (W.shares || 0) / 15 + (W.edits || 0) * 4 + (W.votes || 0) * 0.5));
+    return { score: g + a + m + c, green: g, active: a, move: m, community: c };
+  }
+  function rwDay() { return Math.floor((Date.now() - 5 * 3600000) / 86400000); }
   function rwServer() { return cm.backend === "worker" && cm.url; }
   function rwWeek() { return Math.floor((Date.now() - 5 * 3600000 - 4 * 86400000) / 604800000); }
   function rwLevel(t) { var i = 0; while (i + 1 < RW_LEVELS.length && t >= RW_LEVELS[i + 1][0]) i++; return { n: i + 1, name: RW_LEVELS[i][1], from: RW_LEVELS[i][0], next: RW_LEVELS[i + 1] ? RW_LEVELS[i + 1][0] : null, nextName: RW_LEVELS[i + 1] ? RW_LEVELS[i + 1][1] : null }; }
@@ -3584,14 +3633,14 @@ button.stepbtn:hover { background: var(--bg); }
   function rwTripEnd() {
     var T = RW.trip; RW.trip = null;
     if (!T || !route || nav.preview) return;
-    if (!T.gps) { rwToast("Points count only for trips that use your real location."); return; }
+    if (!T.gps) { rwToast("Citypoints count only for trips that use your real location."); return; }
     var min = (Date.now() - T.t0) / 60000, legs = rwLegs(route, T.maxS);
     var km = legs.reduce(function (a, L) { return a + L.km; }, 0);
     if (km < 0.2 || min < 1) return;
     var id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     if (rwServer()) {
       cmApi("/points/trip", { method: "POST", body: { dev: cm.dev, trip: { id: id, min: Math.round(min * 10) / 10, legs: legs } } }).then(function (j) {
-        if (j.points) rwToast("+" + j.points + " points for this trip \u00b7 " + j.total + " total, " + j.level.name);
+        if (j.points) rwToast("+" + j.points + " Citypoints for this trip" + (j.wayscore ? " \u00b7 Wayscore " + j.wayscore.score + " this week" : " \u00b7 " + j.total + " total"));
         else if (j.why) rwToast(j.why);
         RW.data = null;
       }, function () { });
@@ -3604,11 +3653,14 @@ button.stepbtn:hover { background: var(--bg); }
       pts = Math.round(Math.min(150, pts));
       var Lc = RW.local, wk = rwWeek();
       if (Lc.wk !== wk) { Lc.wk = wk; Lc.week = 0; }
+      if (!Lc.ws || Lc.ws.wk !== wk) Lc.ws = { wk: wk, km: {}, days: [] };
+      if (Lc.ws.days.indexOf(rwDay()) < 0) Lc.ws.days.push(rwDay());
+      legs.forEach(function (L) { Lc.ws.km[L.mode] = Math.round(((Lc.ws.km[L.mode] || 0) + L.km) * 100) / 100; });
       Lc.total += pts; Lc.week += pts; Lc.trips++;
       legs.forEach(function (L) { Lc.km[L.mode] = Math.round(((Lc.km[L.mode] || 0) + L.km) * 10) / 10; if (L.mode === "transit") Lc.boards += L.boards; });
       Lc.recent.unshift({ ts: Date.now(), kind: "trip", pts: pts, note: "" }); Lc.recent = Lc.recent.slice(0, 20);
       rwSaveLocal();
-      if (pts) rwToast("+" + pts + " points for this trip \u00b7 " + Lc.total + " total, " + rwLevel(Lc.total).name);
+      if (pts) rwToast("+" + pts + " Citypoints for this trip \u00b7 Wayscore " + rwWayscore(Lc.ws).score + " this week");
     }
   }
   /* live help from riders: the nearest shared bus or train of your next line that's still coming toward your stop */
@@ -3637,7 +3689,7 @@ button.stepbtn:hover { background: var(--bg); }
     if (RW.help && !RW.help.sent && cur > RW.help.ri && nav.gps && rwServer() && RW.help.h) {
       RW.help.sent = true;
       cmApi("/crowd/used", { method: "POST", body: { dev: cm.dev, h: RW.help.h, line: RW.help.line } }).then(function (j) {
-        if (j.points) rwToast("You caught the " + RW.help.name + " with help from another rider: they earned points, and you got +" + j.points + ".");
+        if (j.points) rwToast("You caught the " + RW.help.name + " with help from another rider: they earned Citypoints, and you got +" + j.points + ".");
       }, function () { });
     }
     if (ri < 0 || cur > ri) { el.hidden = true; return; }
@@ -3651,7 +3703,7 @@ button.stepbtn:hover { background: var(--bg); }
   /* rewards screen */
   function rwOpen() {
     var d = $("#dRewards"); if (!d.open) openDlg(d);
-    $("#rwBody").innerHTML = '<p class="small muted">Loading your points\u2026</p>';
+    $("#rwBody").innerHTML = '<p class="small muted">Loading your Citypoints and Wayscore\u2026</p>';
     if (rwServer()) {
       Promise.all([cmApi("/points?dev=" + encodeURIComponent(cm.dev)), cmApi("/leaderboard").catch(function () { return { top: [] }; })])
         .then(function (r) { rwRender(r[0], r[1].top); }, function (e) { rwRender(null, [], e.message); });
@@ -3659,24 +3711,36 @@ button.stepbtn:hover { background: var(--bg); }
   }
   function rwRender(S, top, err) {
     var L = RW.local, wk = rwWeek();
-    if (!S) S = { total: L.total, week: L.wk === wk ? L.week : 0, level: rwLevel(L.total), streak: 0, stats: { trips: L.trips, km: L.km, boards: L.boards }, badges: null, recent: L.recent, local: true };
+    if (!S) S = { total: L.total, week: L.wk === wk ? L.week : 0, level: rwLevel(L.total), streak: 0, stats: { trips: L.trips, km: L.km, boards: L.boards }, badges: null, recent: L.recent, local: true,
+      wayscore: rwWayscore(L.ws && L.ws.wk === wk ? L.ws : null) };
     var lv = S.level, pct = lv.next ? Math.round((S.total - lv.from) / (lv.next - lv.from) * 100) : 100, km = (S.stats && S.stats.km) || {};
-    var h = '<div class="rwlv"><div class="rwbadge">' + lv.n + '</div><div><b>' + esc(lv.name) + "</b> \u00b7 " + S.total + " points" +
+    var W = S.wayscore || { score: 0, green: 0, active: 0, move: 0, community: 0 }, C = 2 * Math.PI * 30;
+    var h = '<div class="wsrow"><svg class="wsring" viewBox="0 0 72 72" role="img" aria-label="Wayscore ' + W.score + ' out of 100"><circle cx="36" cy="36" r="30" class="wsbg"/>' +
+      '<circle cx="36" cy="36" r="30" class="wsfg" stroke-dasharray="' + (C * W.score / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle">' + W.score + '</text></svg>' +
+      '<div><b>Wayscore ' + W.score + '</b> <span class="small muted">/ 100 this week</span>' +
+      '<div class="wsparts small"><span>Green travel <b>' + W.green + '</b>/40</span><span>Days active <b>' + W.active + '</b>/25</span><span>On foot or bike <b>' + W.move + '</b>/15</span><span>Community <b>' + W.community + '</b>/20</span></div></div></div>';
+    h += '<div class="rwlv"><div class="rwbadge">' + lv.n + '</div><div><b>' + esc(lv.name) + "</b> \u00b7 " + S.total + " Citypoints" +
       '<div class="rwbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       '<div class="small muted">' + (lv.next ? (lv.next - S.total) + " to " + esc(lv.nextName) : "Top level") + " \u00b7 this week " + S.week + (S.streak ? " \u00b7 " + S.streak + "-day streak" : "") + "</div></div></div>";
     h += '<div class="rwstats small"><span><b>' + ((km.walk || 0).toFixed(1)) + " km</b> walked</span><span><b>" + (((km.bike || 0) + (km.ebike || 0)).toFixed(1)) + " km</b> biked</span><span><b>" + ((S.stats && S.stats.boards) || 0) + "</b> transit rides</span><span><b>" + ((S.stats && S.stats.helps) || 0) + "</b> riders helped</span></div>";
     if (S.badges) h += '<h3>Badges</h3><div class="rwbadges">' + S.badges.map(function (b) { return '<span class="rwb' + (b.ok ? " on" : "") + '" title="' + esc(b.why) + '">' + (b.ok ? "\u2605 " : "\u2606 ") + esc(b.name) + "</span>"; }).join("") + "</div>";
-    h += '<h3>How to earn points</h3><ul class="small rwhow">' +
+    h += '<h3>How Wayscore works</h3><ul class="small rwhow">' +
+      "<li>A fresh score from 0 to 100 every Monday. It rewards how you travel, not how far, so a short walking commute can top the board.</li>" +
+      "<li><b>Green travel (40):</b> your share of distance walked, biked or on transit. Driving alone lowers it.</li>" +
+      "<li><b>Days active (25):</b> 5 points for each day you take a trip with directions, up to 5 days.</li>" +
+      "<li><b>On foot or bike (15):</b> reaches full marks at 20 km in a week.</li>" +
+      "<li><b>Community (20):</b> riders you help, rides you share, map fixes and reviews.</li></ul>" +
+      '<h3>How to earn Citypoints</h3><ul class="small rwhow">' +
       "<li><b>Walk</b> 10 a km, <b>bike</b> 8, <b>e-bike</b> 6, <b>bus or train</b> 6 a km plus 5 each time you board, <b>drive</b> 1. Mixing transit with walking or biking adds 25%.</li>" +
       "<li><b>Share your ride:</b> tap I'm on board on a bus or train for 1 point a minute.</li>" +
       "<li><b>Help other riders:</b> when someone catches a bus or train they saw from your shared position, you get 10 points (they get 2).</li>" +
       "<li><b>Fix the map:</b> 15 points when your change goes live, 1 for each change you review.</li>" +
-      "<li>Daily streaks add a bonus. Points count only with directions on and your real location, up to 150 a trip and 400 a day.</li></ul>";
+      "<li>Daily streaks add a bonus. Citypoints count only with directions on and your real location, up to 150 a trip and 400 a day. Your level comes from your total.</li></ul>";
     if (!S.local) {
-      h += '<h3>Weekly leaderboard</h3>' + (top.length ? '<ol class="small rwtop">' + top.map(function (t) { return "<li>" + esc(t.nick) + " \u00b7 " + t.week + "</li>"; }).join("") + "</ol>" : '<p class="small muted">No one has joined this week\u2019s board yet.</p>') +
+      h += '<h3>Weekly leaderboard</h3>' + (top.length ? '<ol class="small rwtop">' + top.map(function (t) { return "<li>" + esc(t.nick) + " \u00b7 Wayscore " + (t.wscore != null ? t.wscore : "\u2013") + " \u00b7 " + t.week + " Citypoints</li>"; }).join("") + "</ol>" : '<p class="small muted">No one has joined this week\u2019s board yet.</p>') +
         '<div class="row"><input id="rwNick" maxlength="20" placeholder="Nickname" value="' + esc(S.nick || "") + '" aria-label="Nickname"><label class="small"><input type="checkbox" id="rwBoard"' + (S.board ? " checked" : "") + '> Show me on the board</label><button class="btn sm" id="rwNickSave">Save</button></div>' +
-        '<p class="small muted">Only your nickname and weekly points are shown. Leave it off to stay private.</p>';
-    } else h += '<p class="small muted">' + (err ? "Couldn\u2019t reach the community server (" + esc(err) + "). " : "") + "Points are kept on this device. With the community server, points also come from sharing rides and helping riders, and there\u2019s a weekly leaderboard.</p>";
+        '<p class="small muted">Only your nickname, Wayscore and weekly Citypoints are shown. Leave it off to stay private.</p>';
+    } else h += '<p class="small muted">' + (err ? "Couldn\u2019t reach the community server (" + esc(err) + "). " : "") + "Citypoints and Wayscore are kept on this device. With the community server, they also come from sharing rides and helping riders, and there\u2019s a weekly leaderboard.</p>";
     if (S.recent && S.recent.length) h += '<h3>Recent</h3><ul class="small rwrecent">' + S.recent.slice(0, 8).map(function (r) { return "<li>+" + r.pts + " \u00b7 " + ({ trip: "trip", share: "shared ride", help: "helped a rider", helped: "caught a shared ride", edit: "map fix live", vote: "reviewed a change" }[r.kind] || r.kind) + " \u00b7 " + new Date(r.ts).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "</li>"; }).join("") + "</ul>";
     h += adSlot("rewards");
     $("#rwBody").innerHTML = h; adFill();
@@ -3689,7 +3753,7 @@ button.stepbtn:hover { background: var(--bg); }
 
   /* ads and sponsors: only on calm screens (rewards, neighborhood counts, About), never while navigating.
      config.json: {"ads": {"adsense": "ca-pub-...", "slots": {"rewards": "123", "anc": "456", "about": "789"}},
-                   "sponsor": {"text": "Tune-ups at Spoke Shop, 10% off for Rackfinder riders", "url": "https://...", "label": "Sponsor"}} */
+                   "sponsor": {"text": "Tune-ups at Spoke Shop, 10% off for UrbaNavi riders", "url": "https://...", "label": "Sponsor"}} */
   var ADS = { cfg: null, loaded: false };
   fetch("config.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { ADS.cfg = c || {}; adPlace(); }).catch(function () { ADS.cfg = {}; });
   function adsAllowed() { return !(window.claude && typeof window.claude.use === "function") && !nav.on; }
@@ -4737,7 +4801,7 @@ button.stepbtn:hover { background: var(--bg); }
     var first = alts[0], rest = alts.slice(1).sort(function (a, b) { return a.time - b.time; });
     alts = (first ? [first] : []).concat(rest).slice(0, 5);
     route = alts[0] || null;
-    $("#rtStatus").textContent = !route ? "No driving route found. Both points need to be within about 2 miles of a main road in the area Rackfinder covers." :
+    $("#rtStatus").textContent = !route ? "No driving route found. Both points need to be within about 2 miles of a main road in the area UrbaNavi covers." :
       both && alts.length === 1 ? "No park-and-ride station with service at that time is within a 75-minute drive. Showing the drive." : "";
     renderRoute(); schedule();
     if (route && !noFit) fitRoute();
@@ -4892,8 +4956,8 @@ button.stepbtn:hover { background: var(--bg); }
 
   /* ---------- where the data lives ---------- */
   function cmBackendLabel() {
-    if (cm.backend === "worker") return "Shared with everyone through your Rackfinder community server.";
-    if (cm.backend === "claude") return "Shared with everyone who opens this Rackfinder page in Claude.";
+    if (cm.backend === "worker") return "Shared with everyone through your UrbaNavi community server.";
+    if (cm.backend === "claude") return "Shared with everyone who opens this UrbaNavi page in Claude.";
     return "Saved on this device only. Add a community server in Community settings to share changes with other riders.";
   }
   function cmStart() {
@@ -5172,7 +5236,7 @@ button.stepbtn:hover { background: var(--bg); }
       if (p.t === "car" || p.t === "bike" || p.t === "bus") g += '<line x1="' + (x + w) + '" y1="' + gy + '" x2="' + (x + w) + '" y2="' + (gy + 18) + '" stroke="#e9eef2" stroke-width="1" stroke-dasharray="3 3"/>';
       if (o.me === i) {
         g += '<rect x="' + (x + 1.5) + '" y="' + (top + 1.5) + '" width="' + (w - 3) + '" height="' + (gy + 15 - top) + '" fill="none" stroke="#ffd34d" stroke-width="3"/>' +
-          '<rect x="' + (cx - 16) + '" y="2" width="32" height="15" rx="7.5" fill="#1c7a4b"/><text x="' + cx + '" y="13" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">YOU</text>';
+          '<rect x="' + (cx - 16) + '" y="2" width="32" height="15" rx="7.5" fill="#168a52"/><text x="' + cx + '" y="13" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">YOU</text>';
       }
       if (o.sel === i) g += '<rect x="' + (x + 1) + '" y="1" width="' + (w - 2) + '" height="' + (H - 2) + '" fill="none" stroke="var(--sel)" stroke-width="2.5" rx="4"/>';
       if (o.labels !== false) g += '<text x="' + cx + '" y="' + (gy + 30) + '" text-anchor="middle" font-size="9.5" fill="var(--muted)">' + (w > 34 ? esc(CMS[p.t]) : "") + '</text>' + (o.ft && w > 26 ? '<text x="' + cx + '" y="' + (gy + 31 + 11) + '" text-anchor="middle" font-size="9" fill="var(--muted)">' + p.w + " ft</text>" : "");
@@ -5407,7 +5471,7 @@ button.stepbtn:hover { background: var(--bg); }
     if (!u) { cm.url = ""; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = cmBackendLabel(); return; }
     $("#cmMsg").textContent = "Testing\u2026";
     fetch(u.replace(/\/+$/, "") + "/health", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j.ok) throw new Error("not a Rackfinder server");
+      if (!j.ok) throw new Error("not a UrbaNavi server");
       cm.url = u; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = "Connected. " + cmBackendLabel();
     }).catch(function (e) { $("#cmMsg").textContent = "Couldn't reach it (" + e.message + "). In this view, other websites may be blocked; it works on your own site and the iPhone app."; });
   };
@@ -5498,7 +5562,7 @@ button.stepbtn:hover { background: var(--bg); }
   function cmBoardDlg() {
     var go = function (x, y) {
       var opts = cmRidesNear(x, y), el = $("#boList");
-      if (!opts.length) el.innerHTML = '<p class="small muted">' + (x == null ? "Your location isn't available in this view, so Rackfinder can't list the lines near you. Plan a transit trip first, or open Rackfinder on your own site or iPhone app." : "No bus or train lines found within 300 m of you.") + "</p>";
+      if (!opts.length) el.innerHTML = '<p class="small muted">' + (x == null ? "Your location isn't available in this view, so UrbaNavi can't list the lines near you. Plan a transit trip first, or open UrbaNavi on your own site or iPhone app." : "No bus or train lines found within 300 m of you.") + "</p>";
       else el.innerHTML = opts.map(function (o, i) { return '<button class="bo" data-i="' + i + '"><i class="chip" style="background:' + (/^#[0-9a-fA-F]{6}$/.test(o.color) ? o.color : "#576a80") + '">' + esc(o.line.slice(0, 5)) + '</i><span><b>' + esc(o.name) + "</b><br><span class=\"small muted\">" + (o.dest ? "to " + esc(o.dest) + " \u00b7 " : "") + esc(o.why) + "</span></span></button>"; }).join("");
       el.onclick = function (e) { var b = e.target.closest(".bo"); if (!b) return; $("#dBoard").close(); cmShareStart(opts[parseInt(b.dataset.i, 10)], false); };
       $("#boNote").textContent = cm.backend === "local" ? "Add a community server in Community settings first: without one there is nowhere to share your ride." : "";

@@ -1,4 +1,4 @@
--- Rackfinder community database (Cloudflare D1). Run once in the D1 console.
+-- UrbaNavi community database (Cloudflare D1). Run once in the D1 console.
 CREATE TABLE IF NOT EXISTS edits (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL,          -- rack-move, rack-type, rack-new, rack-gone, street, path
@@ -41,9 +41,12 @@ CREATE TABLE IF NOT EXISTS points (
   board INTEGER NOT NULL DEFAULT 0,  -- 1 = show on the weekly leaderboard
   streak INTEGER NOT NULL DEFAULT 0,
   lastday INTEGER NOT NULL DEFAULT 0,
-  stats TEXT NOT NULL DEFAULT '{}'
+  stats TEXT NOT NULL DEFAULT '{}',
+  wsd TEXT NOT NULL DEFAULT '{}',    -- this week's Wayscore inputs
+  wscore INTEGER NOT NULL DEFAULT 0  -- this week's Wayscore, 0-100
 );
 CREATE INDEX IF NOT EXISTS points_week ON points (wk, week);
+CREATE INDEX IF NOT EXISTS points_ws ON points (wk, wscore);
 CREATE TABLE IF NOT EXISTS ledger (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   dev TEXT NOT NULL, ts INTEGER NOT NULL, day INTEGER NOT NULL,

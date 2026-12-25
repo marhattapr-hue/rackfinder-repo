@@ -1,6 +1,8 @@
-# Rackfinder: put it on your iPhone
+# UrbaNavi (formerly Rackfinder): put it on your iPhone
 
-Rackfinder covers the Washington and Baltimore region: DC, Maryland, Northern Virginia and the eastern tip of West Virginia, from Fredericksburg to north of Baltimore and from Martinsburg to Annapolis.
+> New here, or setting up again as UrbaNavi? Start with **URBANAVI-SETUP.md**: it lists every step that worked, in order. This file has the details behind each step.
+
+UrbaNavi covers the Washington and Baltimore region: DC, Maryland, Northern Virginia and the eastern tip of West Virginia, from Fredericksburg to north of Baltimore and from Martinsburg to Annapolis.
 
 This folder is a complete static website. There is nothing to install or run on a server.
 
@@ -11,7 +13,7 @@ Pick one. All three give you an `https://` address, which Safari needs before it
 **Cloudflare Pages (recommended)**
 1. Make a free account at dash.cloudflare.com, then Workers & Pages, Create, Pages, Upload assets.
 2. Name the project, then drag this whole folder in (the files, not a zip). It has about 380 files. Every file is under the 25 MB limit Cloudflare Pages sets per file.
-3. Deploy. You get an address like `https://rackfinder.pages.dev`.
+3. Deploy. You get an address like `https://rackfinder-site.pages.dev`.
 
 **Netlify**: go to app.netlify.com/drop and drag the folder onto the page.
 
@@ -31,7 +33,7 @@ A custom domain is optional. Each host has a "Custom domains" setting.
 
 Search or tap to set A and B, pick a route, press **Start**. The map turns to face your direction of travel and the banner shows the next turn.
 
-- **Keep the screen on.** The app asks iOS to keep the screen awake, but iOS still pauses web pages if the phone locks or you switch apps. Mount the phone and leave Rackfinder open.
+- **Keep the screen on.** The app asks iOS to keep the screen awake, but iOS still pauses web pages if the phone locks or you switch apps. Mount the phone and leave UrbaNavi open.
 - **Auto-lock.** If the screen dims anyway, set Settings, Display & Brightness, Auto-Lock to 5 minutes for rides.
 - **Voice** is the "Sound" button. It speaks through the phone's speaker or your headphones. Turn the ring switch to ring, since silent mode can mute it.
 
@@ -41,7 +43,7 @@ The city and OpenStreetMap change over time. About every month or two:
 
 1. Download the inputs listed at the top of `tools/refresh_data.sh`: the two DC Open Data files and the four Geofabrik extracts.
 2. Run that script (needs Python 3 only). It rewrites the data files and the `tiles` folder. You need Python 3 with numpy, about 4 GB of free memory, and 20 to 40 minutes. See the comments at the top of the script.
-3. Open `sw.js` and change `VERSION` (for example to `rackfinder-v2`).
+3. Open `sw.js` and change `VERSION` (for example to `urbanavi-v14`).
 4. Upload the folder again. Phones pick up the new data the next time they open the app online.
 
 ## 5. Walking, transit and bike + transit
@@ -121,9 +123,9 @@ Riders can move rack pins, set rack types, add racks, report missing ones, draw 
 1. **Make the database.** In the Cloudflare dashboard, go to **Storage & Databases > D1 SQL Database**, select **Create Database**, and name it `rackfinder-community`. Open it, select **Console**, paste everything in `tools/community-schema.sql`, and run it.
 2. **Make the Worker.** Go to **Workers & Pages > Create > Start with Hello World**, name it `rackfinder-community`, and select **Deploy**. Then **Edit code**, replace all of it with `tools/community-worker.js`, and select **Deploy** again.
 3. **Connect them.** On the Worker, open **Bindings** (or **Settings > Bindings**), select **Add binding > D1 database**, enter the variable name `DB`, and pick `rackfinder-community`.
-4. **Set a moderator key.** In **Settings > Variables and Secrets**, add a **Secret** named `ADMIN_KEY` with a long random value only you know. Optionally add a text variable `ORIGINS` with your site's exact address, starting with `https://` (for example `https://rackfinder.pages.dev`), so only your site can use the server. It must be a web address: anything else (a password, say) blocks the website from the server. Leave it out until the site is published.
+4. **Set a moderator key.** In **Settings > Variables and Secrets**, add a **Secret** named `ADMIN_KEY` with a long random value only you know. Optionally add a text variable `ORIGINS` with your site's exact address, starting with `https://` (for example `https://rackfinder-site.pages.dev`), so only your site can use the server. It must be a web address: anything else (a password, say) blocks the website from the server. Leave it out until the site is published.
 5. **Clear old positions (optional).** In **Settings > Triggers**, add a Cron Trigger `*/10 * * * *`. The Worker also deletes old positions whenever someone shares one.
-6. **Turn it on in Rackfinder.** Open the side panel, **Community > Community settings**, paste the Worker's address (`https://rackfinder-community.<you>.workers.dev`) and tap **Save and test**. On your own phone also paste the moderator key: you'll get **Approve** and **Reject** buttons. Everyone else's phone can get the address built in: in `index.html` search for `cm.url = s.url || ""` and put your address between the last two quotes.
+6. **Turn it on in UrbaNavi.** Open the side panel, **Community > Community settings**, paste the Worker's address (`https://rackfinder-community.<you>.workers.dev`) and tap **Save and test**. On your own phone also paste the moderator key: you'll get **Approve** and **Reject** buttons. Everyone else's phone can get the address built in: in `index.html` search for `cm.url = s.url || ""` and put your address between the last two quotes.
 
 **How review works.** A change shows at once for the person who sent it. It goes live for everyone, including in directions, when two other phones tap **Looks right** and confirmations outnumber reports, or when you approve it. Three reports that outnumber confirmations hide it. Each phone is limited to 40 changes and 300 votes a day. Phones are told apart only by a random ID, so a determined person with several phones could still confirm their own change: check new changes now and then with your moderator key.
 
@@ -157,7 +159,7 @@ You need a Mac with Xcode and an Apple Developer account ($99 a year). The same 
 
 ```
 npm init -y && npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor-community/background-geolocation
-npx cap init Rackfinder org.example.rackfinder --web-dir=.
+npx cap init UrbaNavi org.example.urbanavi --web-dir=.
 npx cap add ios && npx cap sync ios && npx cap open ios
 ```
 
@@ -211,7 +213,7 @@ The data comes from the official sources:
 3. In the GitHub repository: Settings > Secrets and variables > Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and optionally `MAPILLARY_TOKEN`.
    - Variables: `PAGES_PROJECT` (your Pages project's name) and `SITE_URL` (its address).
-4. Actions tab > "Refresh Rackfinder data" > Run workflow. The first run takes about an hour (four cities at a time). After that it runs by itself on the 3rd of each month.
+4. Actions tab > "Refresh UrbaNavi data" > Run workflow. The first run takes about an hour (four cities at a time). After that it runs by itself on the 3rd of each month.
 
 Each city builds on its own; if one fails, the site keeps that city's previous data. Each run's log lists the GTFS feeds used (also saved as `feeds.json` in each city's folder, with their licenses).
 

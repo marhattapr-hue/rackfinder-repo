@@ -1,0 +1,122 @@
+# UrbaNavi: set up and publish, step by step
+
+This is everything that worked when setting up Rackfinder, redone for the new name **UrbaNavi**, with **Citypoints** (what riders earn and keep) and **Wayscore** (a 0 to 100 score each week). Follow it top to bottom. Each step says where to click.
+
+## What you have
+
+| Piece | Where it lives | Name now |
+|---|---|---|
+| Code and map data | GitHub repo | `marhattapr-hue/rackfinder-repo` |
+| Monthly data rebuild | GitHub Actions workflow | "Refresh UrbaNavi data" (`.github/workflows/refresh.yml`) |
+| The website | Cloudflare **Pages** project | `rackfinder-site` → `https://rackfinder-site.pages.dev` |
+| Community server (edits, live riders, Citypoints, Wayscore) | Cloudflare **Worker** + D1 database | `rackfinder-community` → `https://rackfinder-community.marhattapr.workers.dev` |
+| iPhone, Watch and CarPlay app | Xcode on your Mac | project "Rackfinder", shown to people as "UrbaNavi" |
+
+Riders never see the Cloudflare or GitHub names, so you don't have to rename them. Part 7 explains how to rename them anyway, and part 6 shows how to put the site on your own address, like `urbanavi.app`.
+
+---
+
+## Part 1: Update the GitHub repo to UrbaNavi
+
+1. Unzip **urbanavi-repo-update.zip**. Its files are already arranged like your repo (no wrapper folder).
+2. Copy everything into your local copy of the repo and **replace** files when asked. It doesn't include `config.json`, so yours (with your community address, Mapillary token and sponsor) stays as it is.
+   - **GitHub Desktop:** copy the files in, write "Rename to UrbaNavi, add Wayscore" as the summary, then **Commit to main** and **Push origin**.
+   - **Only github.com:** open the repo, then **Add file > Upload files**, drag in the files and folders, and **Commit changes**. The `.github` folder is hidden on a Mac, so for `refresh.yml`, open `.github/workflows/refresh.yml` on GitHub, tap the pencil, paste the new file's contents and commit.
+3. Don't delete the repo or the `regions/` and `tiles/` folders. The workflow keeps those up to date.
+
+What changed: the new name and logo on the site, the Citypoints button and screen with the Wayscore ring and a leaderboard ranked by Wayscore, new app icons, a privacy page at `/privacy.html` (the App Store asks for one), the numpy fix in the workflow, and the new community server code.
+
+## Part 2: GitHub settings (already done, check once)
+
+**Settings > Secrets and variables > Actions**
+
+- **Secrets** tab:
+  - `CLOUDFLARE_API_TOKEN`: in Cloudflare, go to **My Profile > API Tokens > Create Token > Custom token** and give it the permission **Account · Cloudflare Pages · Edit**.
+  - `CLOUDFLARE_ACCOUNT_ID`: the long ID in your Cloudflare dashboard address (`dash.cloudflare.com/<this part>/...`).
+  - `MAPILLARY_TOKEN`: your Mapillary client token, for lane arrows from street photos.
+- **Variables** tab:
+  - `PAGES_PROJECT` = `rackfinder-site`. It has to be a **Pages** project. A Worker with the same name doesn't count.
+  - `SITE_URL` = `https://rackfinder-site.pages.dev`. Change it to your own domain after part 6.
+
+## Part 3: Run the workflow
+
+1. Go to **Actions > Refresh UrbaNavi data > Run workflow**, leave the branch on `main`, and press **Run workflow**.
+2. It takes about an hour, building four cities at a time. A green check on all 12 builds and on **publish** means the site is live.
+3. If one city fails, the others still publish, and that city keeps the copy that's already live.
+
+**Problems we hit and their fixes**
+
+| Error in the log | Fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'numpy'` | Already fixed in this `refresh.yml` (it installs `python3-numpy`). |
+| `Project not found ... [code: 8000007]` | `PAGES_PROJECT` doesn't match a **Pages** project. Create one (part 4) and copy its exact name. |
+| Only **publish** failed | Use **Re-run jobs > Re-run failed jobs** within 3 days. After that the built data is gone, so start a new run. |
+| "Node.js 20 is deprecated" warnings | Harmless. |
+
+## Part 4: The Cloudflare Pages project (done: `rackfinder-site`)
+
+For reference, or to make a new one:
+
+1. Go to **Workers & Pages > Create application**. At the bottom, choose **"Looking to deploy Pages? Get started"**, then **Drag and drop your files**.
+2. Name it, using lowercase letters, numbers and hyphens only.
+3. Upload `rackfinder-site.zip` (or any small file) to finish. The workflow replaces it.
+4. Copy the `.pages.dev` address it shows into `SITE_URL`. If the name was taken, Cloudflare adds a few letters; use the address it actually shows.
+
+## Part 5: Update the community server
+
+1. Go to **Workers & Pages > rackfinder-community > Edit code**. Select all, paste the new `tools/community-worker.js`, and press **Deploy**.
+2. **Wayscore storage** is added by the server the first time it's used, so you don't need any SQL. If you'd rather add it yourself, open **Storage & Databases > D1 > rackfinder-community > Console** and run the three lines in `tools/urbanavi-wayscore.sql`. They contain no comments, which avoids the "No SQL statements detected" error. "Duplicate column" means it's already done.
+3. **Fix ORIGINS** (this caused the "146 requests, 146 errors"). Go to **Settings > Variables and Secrets** and set `ORIGINS` to your site address, e.g. `https://rackfinder-site.pages.dev`. For more than one address, separate them with commas, like `https://rackfinder-site.pages.dev,https://urbanavi.app`. It's a list of web addresses, not a password.
+4. **Change ADMIN_KEY.** The old one was pasted into a chat, so replace it with a new long random secret only you know.
+5. **Check it:** open `https://rackfinder-community.marhattapr.workers.dev/leaderboard`. You should see `"by":"wayscore"`. The address ending in `/health` should show `"urbanavi-community"`.
+
+## Part 6: Your own domain (recommended before launch)
+
+1. Check whether `urbanavi.app` or `urbanavi.com` is free at **Cloudflare > Domain Registration > Register Domains**. Cloudflare sells domains at cost with free WHOIS privacy. `.app` domains always use HTTPS, which Pages handles for you.
+2. Go to **Workers & Pages > rackfinder-site > Custom domains > Set up a custom domain** and enter it. Since the domain is on Cloudflare, the DNS record is added for you.
+3. Update GitHub `SITE_URL` and the Worker's `ORIGINS` to include the new address.
+
+## Part 7: Optional, rename the behind-the-scenes pieces
+
+None of this is needed, and each change is one more thing to update.
+
+- **GitHub repo:** go to **Settings > General > Repository name**, type `urbanavi`, and press **Rename**. GitHub redirects the old address. In GitHub Desktop, use **Repository > Repository settings** if it asks for the new address.
+- **New Pages project `urbanavi`:** repeat part 4 with that name, then set `PAGES_PROJECT=urbanavi` and the new `SITE_URL`, run the workflow, and move the custom domain over. You can delete `rackfinder-site` afterwards.
+- **Worker:** don't rename it. Riders' phones and `config.json` point at its address. A new one would mean a new Worker, a new D1 binding, copying the database and changing `communityURL`.
+
+## Part 8: The iPhone app
+
+1. In your Xcode project folder, replace the old `Handoff` folder with the new **UrbaNavi-Handoff** folder, renamed to `Handoff`.
+2. Paste **XCODE-URBANAVI-PROMPT.txt** into the Xcode coding assistant. To give it everything at once, paste **XCODE-FULL-HANDOFF-AND-PROMPT.txt** instead. It renames the app to UrbaNavi (display name, icon, all text) without renaming the project, adds Citypoints and Wayscore, and adds sponsor cards.
+3. **Bundle ID:** this permanent ID is something like `com.yourname.urbanavi`. Choose it before the first upload to App Store Connect, because it can't change afterwards.
+4. In **App Store Connect > Apps > +**, create the app named **UrbaNavi** soon. App names are unique on the App Store, and creating the app record holds the name.
+
+## Part 9: Before you publish
+
+- [ ] Workflow green, site opens on your phone, header says UrbaNavi, the Citypoints button works.
+- [ ] `/leaderboard` shows `"by":"wayscore"`, and a short walk with directions adds Citypoints.
+- [ ] `ORIGINS` set, `ADMIN_KEY` changed.
+- [ ] Contact email added in `privacy.html` and in the site's Contact box.
+- [ ] Trademark check: search "UrbaNavi", "Wayscore" and "Citypoints" at the USPTO's trademark search (tmsearch.uspto.gov).
+- [ ] Apple Developer Program membership (see DISCOUNTS-AND-ACCOUNTS.md), App Store screenshots, a TestFlight build, and the privacy policy URL `https://<your site>/privacy.html`.
+- [ ] CarPlay: request the CarPlay navigation entitlement from Apple (HANDOFF.md, Phase 13).
+
+## How the scores work (for your store listing)
+
+**Citypoints:**
+
+- Per km: walking 10, biking 8, e-biking 6, transit 6 (plus 5 for each boarding), driving 1.
+- Mixing transit with walking or biking adds 25%.
+- Sharing your bus or train earns 1 Citypoint a minute.
+- When a rider catches a bus or train they saw from your shared position, you get 10 Citypoints.
+- Map fixes earn 15 when they go live, and reviews earn 1.
+- Caps: 150 a trip and 400 a day. Levels go from Rookie to Legend.
+
+**Wayscore** (0 to 100, starts fresh every Monday):
+
+- Green travel: up to 40 points, for your share of distance walked, biked or on transit.
+- Days active: 5 points per day you take a trip, up to 25.
+- On foot or bike: up to 15 points, full at 20 km a week.
+- Community: up to 20 points, for helping riders, sharing rides, map fixes and reviews.
+
+The weekly leaderboard ranks Wayscore, so a short walking commute can beat a long drive.

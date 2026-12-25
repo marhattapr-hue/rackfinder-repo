@@ -1,7 +1,7 @@
-/* Rackfinder service worker: keeps the app and its map data on the phone so it works offline,
+/* UrbaNavi service worker: keeps the app and its map data on the phone so it works offline,
    and downloads a data file again only when manifest.json says it changed (no re-downloading on every visit).
    Bump VERSION only when you change sw.js itself; data and index.html updates are picked up through manifest.json. */
-const VERSION = "rackfinder-v12";
+const VERSION = "urbanavi-v13";
 const CORE = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 const DATA = ["racks.json", "lanes.json", "places.json", "base0.json", "transit.json", "ebike.json", "turnlanes.json", "tiles/index.json"];
 const SCOPE = new URL(self.registration.scope).pathname;

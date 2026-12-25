@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UrbaNavi privacy</title>
+<meta name="theme-color" content="#14202b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root { --bg: #f6f7f5; --fg: #17201b; --muted: #55605a; --accent: #1c7a4b; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1612; --fg: #e8ede9; --muted: #a5b0aa; --accent: #2fbf7a; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 32px max(18px, env(safe-area-inset-right, 0px)) 48px max(18px, env(safe-area-inset-left, 0px)); }
+h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+.muted { color: var(--muted); font-size: .9rem; } a { color: var(--accent); }
+header { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; } header img { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="favicon.svg" alt=""><div><h1>UrbaNavi privacy</h1><div class="muted">For the UrbaNavi website and the UrbaNavi iPhone, Apple Watch and CarPlay app. Last updated December 2026.</div></div></header>
+<h2>The short version</h2>
+<p>UrbaNavi has no accounts and doesn't sell or share your data. Your location is used on your device to show the map and give directions. It leaves your device only when you turn on "I'm on board", and then without your name.</p>
+<h2>Details</h2>
+<p>UrbaNavi has no accounts. Notes you save with "Save to this browser" stay in this browser only, and clearing site data removes them.</p>
+    <p>Citypoints and Wayscore are kept with the same random ID. If you choose a nickname and join the weekly leaderboard, only the nickname, your Wayscore and your weekly Citypoints are shown. Ads, when the site shows them, appear only on the Citypoints, neighborhood and About screens, never while you navigate; ad providers may use cookies as described in their own policies.</p>
+    <p>Changes you share with the community (rack locations and types, street layouts, new paths) are sent with a random ID made on this device, not your name. Other riders see the change, not who sent it.</p>
+    <p>"I'm on board" is off until you turn it on. While it's on, your position and the line you picked are sent every 15 seconds without your name, shown to others for 3 minutes, and deleted within 5. It stops when you tap Stop or after 2 hours.</p>
+    <p>The rack locations are public city data. Links to street maps open another site in a new tab.</p>
+<h2>Location</h2>
+<p>The app asks for your location to show where you are, give turn-by-turn directions and, while navigating, keep guiding you in the background. Trips and speeds stay on your device. Citypoints for a trip are worked out from the distance you covered in each mode and the time it took; the route itself is not sent.</p>
+<h2>Health and music (iPhone app, optional)</h2>
+<p>If you turn on "Show on watch while riding", the Watch app can save your ride to Apple Health with your permission. Music controls work with the Music app on your device. Neither is sent to us.</p>
+<h2>Services the app uses</h2>
+<p>Map data comes with the app or the website. Street photos come from Mapillary, weather and elevation from Open-Meteo, and live arrivals from transit agencies, when you use those features; those requests go straight to those services. The community server runs on Cloudflare.</p>
+<h2>Deleting your data</h2>
+<p>Clear the site's data in your browser, or delete the app, to remove everything stored on your device. To remove what the community server holds for your random ID, contact us with the ID shown in Community settings.</p>
+<h2>Contact</h2>
+<p>Questions: <span id="contact">add your contact email here</span>.</p>
+</main>
+</body>
+</html>
