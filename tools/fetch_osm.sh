@@ -11,9 +11,12 @@ MIRROR="https://download.openstreetmap.fr/extracts/north-america"
 get() {  # url file attempts
   local url="$1" f="$2" n="$3" k
   if [ -s "$f" ] && [ -z "$(find "$f" -mmin +1200)" ]; then return 0; fi   # ours is less than 20 hours old
+  local t="${f%.osm.pbf}.part.osm.pbf"   # must still end in .osm.pbf: osmium reads the format from the name
   for k in $(seq 1 "$n"); do
-    if curl -fsSL --connect-timeout 20 --speed-limit 20000 --speed-time 90 -o "$f.tmp" "$url" && osmium fileinfo "$f.tmp" >/dev/null 2>&1; then mv "$f.tmp" "$f"; return 0; fi
-    rm -f "$f.tmp"; echo "  try $k of $n failed: $url"
+    if ! curl -fsSL --connect-timeout 20 --speed-limit 20000 --speed-time 90 -o "$t" "$url"; then echo "  try $k of $n: download failed: $url"
+    elif ! osmium fileinfo "$t" >/dev/null; then echo "  try $k of $n: downloaded $(wc -c < "$t") bytes, but it isn't a readable map file: $url"
+    else mv "$t" "$f"; echo "  downloaded $(( $(wc -c < "$f") / 1048576 )) MB"; return 0; fi
+    rm -f "$t"
     [ "$k" -lt "$n" ] && sleep $((k * ${RF_RETRY_WAIT:-15}))
   done
   return 1
