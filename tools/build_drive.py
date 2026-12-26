@@ -1,4 +1,4 @@
-"""Driving network for Rackfinder: motorways down to tertiary roads, with one-way rules and speed limits,
+"""Driving network for UrbaNavi: motorways down to tertiary roads, with one-way rules and speed limits,
 plus park-and-ride lots. Pure python, reads the same clipped .pbf as build_network.py.
 
 Output drive.json:

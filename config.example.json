@@ -1,5 +1,5 @@
 {
-  "communityURL": "https://rackfinder-community.marhattapr.workers.dev",
+  "communityURL": "https://urbanavi-community.YOUR-NAME.workers.dev",
   "mapillaryToken": "",
   "sponsor": { "label": "Sponsor", "text": "", "url": "" },
   "ads": { "adsense": "", "slots": { "rewards": "", "anc": "", "about": "" } }

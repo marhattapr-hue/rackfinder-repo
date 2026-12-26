@@ -1,7 +1,7 @@
 /* UrbaNavi service worker: keeps the app and its map data on the phone so it works offline,
    and downloads a data file again only when manifest.json says it changed (no re-downloading on every visit).
    Bump VERSION only when you change sw.js itself; data and index.html updates are picked up through manifest.json. */
-const VERSION = "urbanavi-v14";
+const VERSION = "urbanavi-v15";
 const CORE = ["./", "index.html", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 const DATA = ["racks.json", "lanes.json", "places.json", "base0.json", "transit.json", "ebike.json", "turnlanes.json", "tiles/index.json"];
 const SCOPE = new URL(self.registration.scope).pathname;
@@ -11,7 +11,10 @@ self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
     await c.addAll(CORE);
-    await Promise.allSettled(DATA.map((u) => c.add(u)));   // a failed data file should not block install
+    await Promise.allSettled(DATA.map(async (u) => {
+      const r = await fetch(u, { cache: "no-cache" });
+      if (r.ok && !bad(u, r)) await c.put(u, r);
+    }));   // a failed data file should not block install
     await syncManifest(true);
     self.skipWaiting();
   })());
@@ -24,6 +27,10 @@ self.addEventListener("activate", (e) => {
   })());
 });
 
+/* A host can answer a missing data file with the home page (status 200). Never keep that as map data. */
+const isPage = (r) => /text\/html/i.test(r.headers.get("content-type") || "");
+const bad = (p, r) => /\.json$/.test(p) && isPage(r);
+
 const rel = (u) => new URL(u).pathname.slice(SCOPE.length);
 
 /* compare the site's file list with the one saved last time and drop saved copies of files that changed */
@@ -32,7 +39,7 @@ async function syncManifest(force) {
   lastSync = Date.now();
   try {
     const r = await fetch("manifest.json", { cache: "no-store" });
-    if (!r.ok) return;
+    if (!r.ok || isPage(r)) return;
     const m = await r.json(), c = await caches.open(VERSION);
     const oldR = await c.match("__manifest"), old = oldR ? await oldR.json() : null;
     if (old && old.v !== m.v) {
@@ -69,8 +76,10 @@ self.addEventListener("fetch", (e) => {
   // data and map tiles: the saved copy is used as long as the manifest says it's current
   e.respondWith(caches.open(VERSION).then(async (c) => {
     const hit = await c.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    const r = await fetch(req);
+    if (hit && !bad(p, hit)) return hit;
+    if (hit) await c.delete(req, { ignoreSearch: true });
+    const r = await fetch(req.url, { cache: "no-cache" });
+    if (bad(p, r)) return new Response("", { status: 404, statusText: "Not found" });
     if (r.ok) c.put(req, r.clone());
     return r;
   }));

@@ -12,6 +12,24 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* If a data file comes back as a web page (an old saved copy, or a file missing on the host), throw the bad copy away and ask again. */
+(function () {
+  var f0 = window.fetch.bind(window);
+  function page(r) { return /text\/html/i.test(r.headers.get("content-type") || ""); }
+  window.fetch = function (u, o) {
+    var url; try { url = new URL(typeof u === "string" ? u : u.url, location.href); } catch (e) { return f0(u, o); }
+    if (url.origin !== location.origin || !/\.json$/.test(url.pathname)) return f0(u, o);
+    return f0(u, o).then(function (r) {
+      if (!page(r)) return r;
+      var clean = window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.open(k).then(function (c) { return c.delete(url.href, { ignoreSearch: true }); }); })); }).catch(function () {}) : Promise.resolve();
+      return clean.then(function () { return f0(url.href, { method: (o && o.method) || "GET", cache: "reload" }); }).then(function (r2) {
+        return page(r2) ? new Response(null, { status: 404, statusText: "Not found" }) : r2;
+      });
+    });
+  };
+})();
+</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>UrbaNavi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,7 +448,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
       <svg class="unlogo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#14202b"/><path d="M13 51 V29 a19 19 0 0 1 38 0 V51" fill="none" stroke="#eef3f7" stroke-width="8"/><path d="M13 51 V29 a19 19 0 0 1 38 0 V51" fill="none" stroke="#14202b" stroke-width="2.4"/><rect x="7.5" y="50" width="11" height="4.2" rx="1.6" fill="#eef3f7"/><rect x="45.5" y="50" width="11" height="4.2" rx="1.6" fill="#eef3f7"/><path d="M13 47 C18 27 27 24 32 34 S45 38 51 17" fill="none" stroke="#14202b" stroke-width="10" stroke-linecap="round"/><path d="M13 47 C18 27 27 24 32 34 S45 38 51 17" fill="none" stroke="#2fbf7a" stroke-width="5.5" stroke-linecap="round"/><circle cx="13" cy="47" r="4.6" fill="#fff" stroke="#14202b" stroke-width="1.5"/><circle cx="32" cy="34" r="4.6" fill="#e5484d"/><circle cx="51" cy="17" r="5.4" fill="#f5b83d" stroke="#14202b" stroke-width="1.5"/></svg>
       <div>
         <h1 aria-label="UrbaNavi"><span class="wmU">U</span>rba<span class="wmN">N</span>avi</h1>
-        <p>Bike racks, lanes and transit around Washington and Baltimore</p>
+        <p>Walk, bike, transit and drive</p>
       </div>
     </div>
     <div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M11 11l3.5 3.5"/></svg><input id="q" class="searchin" type="search" data-ph="Search an address, place or intersection" placeholder="Loading places..." autocomplete="off" aria-label="Search for an address, place or intersection"></div>
@@ -590,7 +608,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
 <dialog id="dLive">
   <div class="dh"><h2>Live buses and trains</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>UrbaNavi can show real-time Metrorail and Metrobus departures, service alerts and where buses and trains are right now. The data comes from WMATA, which asks each app to use its own free key.</p>
+    <p>UrbaNavi can show real departures, service alerts and where buses and trains are right now, in cities with a supported live feed. The first one is WMATA (Washington area), which asks each person to use their own free key.</p>
     <p class="small">To get a key: make a free account at developer.wmata.com, open Products, subscribe to <b>Default Tier</b>, then copy the <b>Primary key</b> from your profile page.</p>
     <label class="field"><span>WMATA API key</span><input id="lvKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="lvHelp"></label>
     <label class="field"><span>Or the address of your proxy (optional)</span><input id="lvProxy" type="url" inputmode="url" placeholder="https://urbanavi-live.example.workers.dev" autocomplete="off" spellcheck="false"></label>
@@ -704,7 +722,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     <label class="field"><span>Parking at your destination, per day (blank: a typical rate for the area)</span><input id="carPark" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
     <label class="field"><span>What an hour of your time is worth to you (optional, for comparing options)</span><input id="carVot" type="number" min="0" max="500" step="1" inputmode="decimal" placeholder="e.g. 25"></label>
     <div class="row"><button class="btn primary" id="carSave">Save</button></div>
-    <p class="small muted" style="margin:0">Gas defaults to the EIA weekly regional average (DC and Maryland, or Virginia, by where you start). Tolls aren't included. Metro lots charge about $5 on weekdays for riders; most MARC and VRE lots are free.</p>
+    <p class="small muted" style="margin:0">Gas starts at a regional average; set your own price if it's off. Tolls aren't included. Parking is an estimate, so check the station or garage before you go.</p>
   </div>
 </dialog>
 <dialog id="dRewards" aria-labelledby="rwH">
@@ -714,22 +732,24 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
 <dialog id="dAbout">
   <div class="dh"><h2>About UrbaNavi</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>UrbaNavi (formerly Rackfinder) is urban navigation for every mode: walking, biking, e-bikes, transit and driving. It started by showing where public bike racks are, so you can plan a ride knowing there is somewhere to lock up when you arrive.</p>
-    <p>It rebuilds the idea behind RackSpotter, a crowdsourced inventory of bike parking created for BikeArlington. This version maps the District of Columbia's public bike rack dataset: 3,980 rack locations, each with a neighborhood (ANC) when the city recorded one.</p>
-    <p>Planners can use the rack list and neighborhood counts to see where parking is thin. Riders can tag the rack type and number of spaces for racks they use.</p>
-    <h3>Region</h3>
-    <label class="field"><span>Map region</span><select id="regionSel"></select></label>
+    <p>UrbaNavi is urban navigation for every way of getting around: walking, biking, e-bikes, transit and driving, on their own or combined in one trip.</p>
+    <p>Cities work best when you can mix how you travel. UrbaNavi compares your options by time, cost and comfort, shows where to ride and which lane to be in, and finds a bike rack or a parking spot at the other end.</p>
+    <p>Riders help each other. Share the bus or train you're on so others know when it's coming, fix the map when a street changes, and add bike racks that are missing. You earn Citypoints as you go, and your weekly Wayscore shows how smart your trips were.</p>
+    <h3>Your city</h3>
+    <label class="field"><span>City or region</span><select id="regionSel"></select></label>
     <p class="small muted" id="regionNote" style="margin:0"></p>
+    <h3>Where the data comes from</h3>
+    <p class="small muted" style="margin:0">Maps and streets &copy; OpenStreetMap contributors. Bike racks and lanes also come from cities' open data where they publish it. Transit times come from the agencies' own timetables where available. Street photos are from Mapillary contributors.</p>
   </div>
 </dialog>
 <dialog id="dHow">
   <div class="dh"><h2>How it works</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
     <h3>Bike lanes</h3>
-    <p>Lanes come from the District Department of Transportation's bicycle lane layer: 2,345 street blocks, about 119 miles. Turn them on or off by type in Layers. Click a lane to see a cross-section of that block.</p>
+    <p>Lanes come from the city's own bike lane data where it's published, and from OpenStreetMap elsewhere. Turn them on or off by type in Layers. Tap a lane to see a cross-section of that block.</p>
     <p><b>Two-way lanes</b> are drawn as a pair of lines: two bike lanes side by side on one side of the street, one in each direction. <b>Contraflow lanes</b> are drawn as orange dashes: on a one-way street, bikes in that lane ride against the cars, and bikes going the same way as the cars ride in the regular travel lane.</p>
     <h3>Search</h3>
-    <p>Type an address (1350 U St NW), a place (Union Station), an intersection (14th &amp; U) or a rack ID in the search box. Suggestions come from OpenStreetMap data saved with the page, about 135,000 addresses and 11,000 places including Capital Bikeshare stations. An address that is not listed is placed by interpolating between its neighbors on the same side of the street and marked approximate. A place shows how many bike racks are within 300 m, with a shortcut to the nearest one.</p>
+    <p>Type an address, a place, an intersection (Main &amp; 5th) or a rack ID in the search box. Suggestions come from data saved with the app, so search works with a weak signal. An address that isn't listed is placed between its neighbors on the same side of the street and marked approximate. A place shows how many bike racks are within 300 m, with a shortcut to the nearest one.</p>
     <h3>Bike directions</h3>
     <p>Open Directions, then type or pick a start (A) and an end (B). The route follows streets and paths from OpenStreetMap, favors bike lanes, and can ride contraflow lanes and two-way lanes where the city data marks them. You get up to three options, recommended, fastest and safest, each with a time, a distance and the share on bike lanes. Choose a step to see the lane layout for it and where to ride.</p>
     <h3>Where to ride</h3>
@@ -737,25 +757,26 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     <h3>Bike parking</h3>
     <p>For Bike trips, UrbaNavi ends the ride at the closest public bike rack within about a quarter mile of your destination, shown as a green P, then gives walking directions for the rest. Turn this off with the checkbox under the trip types. Directions start from your location when you allow it.</p>
     <h3>Coverage</h3>
-    <p>The map covers the Washington and Baltimore region: from Fredericksburg to north of Baltimore, and from Martinsburg, West Virginia to Annapolis. Streets and paths load as you move around the map or plan a trip, and stay saved on your phone for next time. Bike racks and bike lanes in DC come from the city's own data. Outside DC they come from OpenStreetMap, which has fewer racks mapped. House-number search works in DC, Arlington, Alexandria and Baltimore City; elsewhere, search for places, streets and intersections. Bike-only trips are planned up to about 45 miles, and walking trips up to about 15 miles.</p>
+    <p>UrbaNavi covers one urban area at a time. Pick yours in About. Streets and paths load as you move around the map or plan a trip, and stay saved on your phone for next time. Some cities publish full lists of their bike racks and lanes; elsewhere they come from OpenStreetMap, which may have fewer. House-number search depends on which addresses are mapped in your city. Bike-only trips are planned up to about 45 miles, and walking trips up to about 15 miles.</p>
     <h3>Walk, bike or take transit</h3>
-    <p>Directions has four trip types. <b>Walk</b> plans a walking route. <b>Bike</b> plans a bike route that favors bike lanes. <b>Transit</b> walks you to a Metrorail station or bus stop, rides, and walks the rest, using Metrorail, Metrobus, other local buses, MARC and VRE in any combination, with transfers. <b>Bike+Transit</b> does the same with your bike, and only uses services that allow bikes.</p>
+    <p><b>Walk</b> plans a walking route. <b>Bike</b> plans a route that favors bike lanes. <b>Transit</b> walks you to a station or stop, rides, and walks the rest, using your city's rail, subway, light rail, buses, ferries and commuter trains in any combination, with transfers. <b>Bike+Transit</b> does the same with your bike, and only uses services that allow bikes.</p>
     <h3>Fares</h3>
-    <p>Each transit option shows an estimated fare for the whole trip, and each ride shows its share. The estimate assumes an adult paying with SmarTrip, a contactless card or the agency app, and applies published transfer rules: Metrobus to Metrobus and Metrorail to Metrobus are free within two hours, Metrobus to Metrorail takes $2.25 off, a line change inside a Metrorail station is one trip, and Baltimore buses, Light RailLink and Metro SubwayLink share one $2.00 fare for 90 minutes. Ride On, TheBus and DASH are free. Metrorail and MARC fares depend on distance and VRE fares on zone, so they're estimated. Amtrak prices change with the date, so Amtrak shows a range.</p>
+    <p>Each transit option shows an estimated fare for an adult, and each ride shows its share. Fares come from the agency's published prices, with free or discounted transfers counted where UrbaNavi knows the rules. Where an agency doesn't publish fares in its data, the app says the fare isn't estimated. Prices that change with the date, like intercity trains, show a range.</p>
     <h3>Live arrivals</h3>
-    <p>With your own free WMATA key (in Directions, Live arrivals), Transit trips use the next real departure at your first stop, each ride shows the next few live departures, service alerts for your lines appear under the steps, and Layers can show live buses and trains on the map. Live data covers Metrorail and Metrobus only. MARC, VRE and other buses use typical frequencies.</p>
+    <p>In cities with a supported live feed, transit trips use the next real departure at your first stop, each ride shows the next few departures, service alerts appear under the steps, and Layers can show live buses and trains on the map. Some agencies ask each person to use their own free key, which you add in More, Live arrivals. Everywhere else, trips use the timetable, and riders sharing their bus or train fill in the rest.</p>
     <h3>Speedometer</h3>
-    <p>Tap the gauge button on the map to turn the speedometer on or off. It shows your current speed and whether you're walking, biking or on transit. During directions it records the whole trip, and at the end it shows a summary: total time, distance, average speed, moving average, top speed, a speed chart, and a line for each of walking, biking and transit. Turned on without directions, it tracks any trip and guesses the mode from your speed. Tap the unit to switch between mph and km/h. Underground, GPS can drop out, so speeds on Metro may show as gaps.</p>
+    <p>Tap the gauge button on the map to turn the speedometer on or off. It shows your current speed and whether you're walking, biking or on transit. During directions it records the whole trip, and at the end it shows a summary: total time, distance, average speed, moving average, top speed, a speed chart, and a line for each of walking, biking and transit. Turned on without directions, it tracks any trip and guesses the mode from your speed. Tap the unit to switch between mph and km/h. Underground, GPS can drop out, so speeds on the subway may show as gaps.</p>
     <h3>Bike + transit</h3>
-    <p>In Directions, choose Bike+Transit. UrbaNavi finds trips that ride to a Metrorail station, Metrobus stop or a MARC/VRE platform, bring the bike on board, and ride the rest of the way. Choose which services to use, and leave now or at a set time. Each option shows how the trip splits between bike and transit, with a bar colored by line. The route lists where to board, how many stops to ride, where to get off, and the rules for bikes on that service, with a link to the agency page.</p>
-    <p>Lines and stops come from OpenStreetMap. Waits and ride times use typical service frequencies for the time of day, not a published timetable, and there are no live arrivals. Check the agency's trip planner before you leave. Only the part of each line inside the District is included, so MARC and VRE appear only at Union Station and L'Enfant Plaza. Circulator and Amtrak are not included.</p>
+    <p>In Directions, choose Bike+Transit. UrbaNavi finds trips that ride to a station or stop, bring the bike on board, and ride the rest of the way. Choose which services to use, and leave now or at a set time. Each option shows how the trip splits between bike and transit, with a bar colored by line. The route lists where to board, how many stops to ride, where to get off, and the rules for bikes on that service where they're known.</p>
+    <p>Waits and ride times come from the agencies' timetables where the app has them, and from typical service for the time of day otherwise. Check with the agency before a trip you can't miss.</p>
     <h3>Turn-by-turn navigation</h3>
     <p>Press Start. The map turns to face your direction of travel, a green banner shows the next turn with its distance, and a panel shows the lane layout you are riding in. The bottom bar shows arrival time, time left and distance left, with Overview, voice guidance and End. If the browser shares your location, the page follows you and reroutes if you leave the route by more than 60 m. Otherwise it runs a simulated ride that you can play, pause and scrub.</p>
     <p>Limits: no turn restrictions or traffic signals are modeled, street closures are not live, times are estimates, and the map cannot use your location in every view. Check signs on the street.</p>
     <h3>Install on iPhone</h3>
     <p>Open the site in Safari, tap Share, then Add to Home Screen. It opens full screen and keeps working with a weak signal, because the map data is saved on the phone. Turn on Location for the site when asked. Keep the screen on while navigating, because iOS pauses web pages when the phone locks.</p>
     <h3>Citypoints and Wayscore</h3>
-    <p>Citypoints are what you earn and keep. Finish a trip with directions and your real location: walking earns the most, then biking and transit, with a bonus for mixing transit with walking or biking. Sharing the bus or train you're on earns Citypoints too, and more when another rider catches it thanks to you. Your level comes from your total. Wayscore is a fresh score from 0 to 100 every Monday for how smart your trips were: your share of green travel, days active, distance on foot or bike, and helping other riders. The weekly leaderboard ranks Wayscore, so a short walking commute can beat a long drive. Open Citypoints at the bottom of the screen (nickname only on the board, if you choose).</p>
+    <p>Citypoints are what you earn and keep. Finish a trip with directions and your real location: walking earns the most, then biking and transit, with a bonus for mixing transit with walking or biking. Sharing the bus or train you're on earns Citypoints too, and more when another rider catches it thanks to you. Your level comes from your total.</p>
+    <p>Wayscore is a fresh score from 0 to 100 every Monday for how smart your trips were: your share of green travel, days active, distance on foot or bike, and helping other riders. The weekly leaderboard ranks Wayscore, so a short walking commute can beat a long drive. Only your nickname shows on the board, and only if you choose to join.</p>
     <div id="adAbout"></div>
     <h3>Data sources and how they load</h3>
     <p>Transit lines, stops, travel times, how often each line runs and fares come from the agencies' official GTFS timetables where the site has them (found through the Mobility Database), and from OpenStreetMap otherwise. Lane arrows come from OpenStreetMap, filled in from Mapillary street photos where it has none. Tap a step for a street photo of that spot (needs a free Mapillary token in Community settings). The app keeps every file it has downloaded and only fetches files that changed since your last visit.</p>
@@ -764,9 +785,9 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     <h3>Build your trip, leg by leg</h3>
     <p>Transit and Bike+Transit trips have a "Build your trip, leg by leg" button. It opens suggestions (the planner's options, plus versions that walk or ride instead of a short ride, when that saves time or skips a wait), then lets you change each leg: walk or bike instead of a bus, take another line between the same stops, get on or off somewhere else, or find the fastest transit for one part. Waits are worked out from when you'd reach each stop. "Use this trip" adds it to your options, ready for preview and navigation.</p>
     <h3>E-bikes</h3>
-    <p>Bike trips: tick "I'm on an e-bike" to get riding times at your speed, routes that use busier streets a bit more, and a battery check with hills and the current temperature (from Open-Meteo, when the page can reach it). Set your class in E-bike settings: routes avoid trails where your class isn't allowed, unless you turn that off. Bike+Transit leaves out services that don't take your e-bike (for example Amtrak for Class 3 or bikes over 50 lb), and each ride shows its e-bike rules. Layers adds e-bike charging spots, bike shops and live Capital Bikeshare stations with their e-bikes.</p>
+    <p>Bike trips: tick "I'm on an e-bike" to get riding times at your speed, routes that use busier streets a bit more, and a battery check with hills and the current temperature (from Open-Meteo, when the page can reach it). Set your class in E-bike settings: routes avoid trails where your class isn't allowed, unless you turn that off. Bike+Transit leaves out services that don't take your e-bike, and each ride shows its e-bike rules where they're known. Layers adds e-bike charging spots, bike shops and, in supported cities, live bike share stations with their e-bikes.</p>
     <h3>Driving and park and ride</h3>
-    <p>Choose Drive for a driving route with typical traffic for when you leave, or Drive+Transit to compare driving the whole way with parking at a commuter rail or Metro station and riding in, and with transit from your door. Each option shows its time, minutes lost to traffic, fuel, wear, parking and fares, and how much time and money it saves compared with driving. Set your car, gas price, parking and the value of your time in Car and costs.</p>
+    <p>Choose Drive for a driving route with typical traffic for when you leave, or Drive+Transit to compare driving the whole way with parking at a station and riding in, and with transit from your door. Each option shows its time, minutes lost to traffic, fuel, wear, parking and fares, and how much time and money it saves compared with driving. Set your car, gas price, parking and the value of your time in Car and costs.</p>
     <h3>Community changes</h3>
     <p>Riders keep the map right. Open a rack and choose Move the pin, Change type or spaces, or Rack is gone. In Community, add a rack, draw a new path, or fix a street layout: tap a street, then build its cross-section from sidewalks, parking, bike lanes, buffers and car lanes, and set which way each lane goes. A change shows on your device at once, and for everyone after two other riders tap Looks right. Three reports hide it. Accepted layouts and paths change how directions route and the lane diagrams in each step.</p>
     <h3>Riders sharing buses and trains</h3>
@@ -792,13 +813,13 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     <p>Citypoints and Wayscore are kept with the same random ID. If you choose a nickname and join the weekly leaderboard, only the nickname, your Wayscore and your weekly Citypoints are shown. Ads, when the site shows them, appear only on the Citypoints, neighborhood and About screens, never while you navigate; ad providers may use cookies as described in their own policies.</p>
     <p>Changes you share with the community (rack locations and types, street layouts, new paths) are sent with a random ID made on this device, not your name. Other riders see the change, not who sent it.</p>
     <p>"I'm on board" is off until you turn it on. While it's on, your position and the line you picked are sent every 15 seconds without your name, shown to others for 3 minutes, and deleted within 5. It stops when you tap Stop or after 2 hours.</p>
-    <p>The rack locations are public city data. Links to street maps open another site in a new tab.</p>
+    <p>Rack locations come from public city data and OpenStreetMap. Links to street maps open another site in a new tab.</p>
   </div>
 </dialog>
 <dialog id="dContact">
   <div class="dh"><h2>Contact</h2><button class="x" data-close aria-label="Close">&times;</button></div>
   <div class="db">
-    <p>The original RackSpotter listed info@rackspotter.com for data requests. Replace this note with the contact address for UrbaNavi once it is set up.</p>
+    <p>Questions, corrections or data requests: add your contact email here.</p>
   </div>
 </dialog>
 <dialog id="dAnc">
@@ -835,7 +856,15 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     { name: "Other", spaces: 1, color: "#7a7a7a" }
   ];
   var TYPE_BY = {}; TYPES.forEach(function (t) { TYPE_BY[t.name] = t; });
-  var KEY = "rackfinder.tags.v1";
+  try {   // settings saved by earlier versions move to their current names
+    Object.keys(localStorage).forEach(function (k) {
+      var m = /^[a-z]+\.((?:tags|collapsed|cm)\.v1)$/.exec(k);
+      if (!m || k === "urbanavi." + m[1]) return;
+      if (localStorage.getItem("urbanavi." + m[1]) === null) localStorage.setItem("urbanavi." + m[1], localStorage.getItem(k));
+      localStorage.removeItem(k);
+    });
+  } catch (e) { }
+  var KEY = "urbanavi.tags.v1";
 
   var $ = function (s) { return document.querySelector(s); };
   var canvas = $("#map"), ctx = canvas.getContext("2d");
@@ -935,7 +964,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
 
   var OC = null;
   function rackId(i) { return ID[i] >= 900000000 ? "OSM-" + (ID[i] - 900000000) : ID[i] >= 800000000 ? "R-" + (ID[i] - 800000000) : String(ID[i]); }
-  function ancLabel(i) { return ID[i] >= 900000000 ? "Outside DC (OpenStreetMap)" : ID[i] >= 800000000 ? "Added by riders" : A[i] < 0 ? "Not assigned" : "ANC " + ancNames[A[i]]; }
+  function ancLabel(i) { return ID[i] >= 900000000 ? "From OpenStreetMap" : ID[i] >= 800000000 ? "Added by riders" : A[i] < 0 ? "Not assigned" : "ANC " + ancNames[A[i]]; }
 
   function buildFilters() {
     var s = $("#fAnc");
@@ -3850,14 +3879,14 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     adFill();
   }
   /* ================= site config and Mapillary street photos ================= */
-  var CM_DEF = "https://rackfinder-community.marhattapr.workers.dev";
+  // the community server address comes from config.json
   var MLY = { token: "", cache: {} };
   try { MLY.token = localStorage.getItem("rf.mly") || ""; } catch (e) { }
   // the site owner can set defaults in config.json next to index.html: {"communityURL": "...", "mapillaryToken": "MLY|..."}
   fetch("config.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
     if (!c) return;
     if (c.mapillaryToken && !MLY.token) MLY.token = c.mapillaryToken;
-    if (c.communityURL && (!cm.url || cm.url === CM_DEF) && !(window.claude && typeof window.claude.use === "function")) { cm.url = c.communityURL; cmStart(); }
+    if (c.communityURL && !(window.claude && typeof window.claude.use === "function")) { cm.def = c.communityURL; if (!cm.own && cm.url !== cm.def) { cm.url = cm.def; cmSaveCfg(); cmStart(); } }
   }).catch(function () { });
   (function () {
     var i = $("#mlyTok"); if (!i) return;
@@ -4528,7 +4557,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   (function () {
     var sel = $("#regionSel"), cur = RB ? RB.split("/")[1] : "dc";
     sel.innerHTML = REGIONS.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === cur ? " selected" : "") + ">" + esc(r[1]) + (r[0] === "dc" ? "" : " (checking\u2026)") + "</option>"; }).join("");
-    $("#regionNote").textContent = "Other cities appear here as their data is built. Changing the region reloads the map.";
+    $("#regionNote").textContent = "Changing the city reloads the map. More cities are added as their data is ready.";
     REGIONS.forEach(function (r, i) {
       if (r[0] === "dc") return;
       fetch("regions/" + r[0] + "/racks.json", { method: "HEAD" }).then(function (x) { var o = sel.options[i]; o.textContent = r[1] + (x.ok ? "" : " (coming soon)"); o.disabled = !x.ok; })
@@ -4536,7 +4565,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     });
     if (RB) {
       var nm = (REGIONS.filter(function (r) { return r[0] === cur; })[0] || [0, cur])[1];
-      var hp = document.querySelector("h1 + p"); if (hp) hp.textContent = "Bike racks, lanes and transit around " + nm;
+      var hp = document.querySelector("h1 + p"); if (hp) hp.textContent = "Walk, bike, transit and drive in " + nm;
       var setL = function (id, t) { var el = $(id); if (el && el.parentNode) el.parentNode.lastChild.textContent = " " + t; };
       setL("#tmMetro", "Subway and rapid transit"); setL("#tmBus", "Buses"); setL("#tmLocal", "Ferries"); setL("#tmComm", "Commuter rail"); setL("#tmLR", "Light rail and streetcar");
       var lrl = $("#tmLRL"); if (lrl) lrl.hidden = false;
@@ -4548,7 +4577,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     if (RB) fetch(RB + "region.json").then(function (r) { return r.json(); }).then(function (c) {
       if (c.cores) CORES = c.cores.map(function (p) { return [mercX(p[0]), mercY(p[1]), p[2] || 1]; });
       if (c.gas_price) { GAS.ca = GAS.la = c.gas_price; GAS.src = c.gas_source || GAS.src; }
-      else GAS.src = "No local gas price for this city yet: using the Washington-area average ($" + GAS.ca.toFixed(2) + "). Set your own in car settings.";
+      else GAS.src = "No local gas price for this city yet: using an average ($" + GAS.ca.toFixed(2) + "). Set your own in car settings.";
     }).catch(function () { });
   })();
   /* ================= driving, and driving + transit (park and ride) ================= */
@@ -4958,7 +4987,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   /* ======================================================================
      Collapsible panel sections
      ====================================================================== */
-  var COLK = "rackfinder.collapsed.v1", COL = {};
+  var COLK = "urbanavi.collapsed.v1", COL = {};
   try { COL = JSON.parse(localStorage.getItem(COLK) || "{}") || {}; } catch (e) { COL = {}; }
   function colSave() { try { localStorage.setItem(COLK, JSON.stringify(COL)); } catch (e) { } }
   var colRaf = 0;
@@ -5005,16 +5034,16 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   var RAW = null;                      // racks.json rows as loaded
   var CT = {};                         // community rack details by rack ID
   var CMG = [], CMO = null, CMP = [];  // node gids of the merged net, street overrides, new paths
-  var CMK = "rackfinder.cm.v1";
+  var CMK = "urbanavi.cm.v1";
   var cm = { backend: "local", edits: [], byId: {}, since: 0, admin: false, owner: false, uid: null, msg: "", err: "", url: "", key: "", db: null, user: null, ready: false, sig: "", rsig: "", hl: null, mode: null, draft: null, crowd: [], crowdT: 0, share: null };
   (function () {
     var s = {}; try { s = JSON.parse(localStorage.getItem(CMK) || "{}") || {}; } catch (e) { }
-    cm.url = s.url || ""; cm.key = s.key || ""; cm.dev = s.dev || "";
+    cm.url = s.url || ""; cm.own = !!s.own; cm.key = s.key || ""; cm.dev = s.dev || "";
     if (!/^[A-Za-z0-9_-]{8,64}$/.test(cm.dev)) { cm.dev = ""; for (var i = 0; i < 20; i++) cm.dev += "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]; }
     cm.local = Array.isArray(s.local) ? s.local : [];
     cmSaveCfg();
   })();
-  function cmSaveCfg() { try { localStorage.setItem(CMK, JSON.stringify({ url: cm.url, key: cm.key, dev: cm.dev, local: cm.local })); return true; } catch (e) { return false; } }
+  function cmSaveCfg() { try { localStorage.setItem(CMK, JSON.stringify({ url: cm.url, own: cm.own ? 1 : 0, key: cm.key, dev: cm.dev, local: cm.local })); return true; } catch (e) { return false; } }
   function tagOf(id) {
     var t = tags[id], c = CT[id];
     if (!c) return t; if (!t) return c;
@@ -5037,8 +5066,7 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
     cm.edits = []; cm.byId = {}; cm.since = 0; cm.err = "";
     if (cm.unsub) { try { cm.unsub(); } catch (e) { } cm.unsub = null; }
     if (cm.cunsub) { try { cm.cunsub(); } catch (e) { } cm.cunsub = null; }
-    // the community server is built in for the website and the app; the Claude-hosted page keeps its own shared database
-    if (!cm.url && !cm.noDefault && !(window.claude && typeof window.claude.use === "function")) cm.url = CM_DEF;
+    if (!cm.url && cm.def) cm.url = cm.def;   // from config.json; the Claude-hosted page keeps its own shared database
     if (cm.url) { cm.backend = "worker"; cmPull(); return; }
     cm.backend = "local"; cmLocalLoad();
     if (window.claude && typeof window.claude.use === "function") {
@@ -5541,11 +5569,11 @@ dialog .dh { border-bottom: 3px solid var(--brand); }
   $("#cmSave").onclick = function () {
     var u = $("#cmUrl").value.trim(), k = $("#cmKey").value.trim();
     if (u && !/^https:\/\//.test(u)) { $("#cmMsg").textContent = "The address must start with https://"; return; }
-    if (!u) { cm.url = ""; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = cmBackendLabel(); return; }
+    if (!u) { cm.url = ""; cm.own = false; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = cmBackendLabel(); return; }
     $("#cmMsg").textContent = "Testing\u2026";
     fetch(u.replace(/\/+$/, "") + "/health", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error("not a UrbaNavi server");
-      cm.url = u; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = "Connected. " + cmBackendLabel();
+      cm.url = u; cm.own = u !== cm.def; cm.key = k; cmSaveCfg(); cmStart(); $("#cmMsg").textContent = "Connected. " + cmBackendLabel();
     }).catch(function (e) { $("#cmMsg").textContent = "Couldn't reach it (" + e.message + "). In this view, other websites may be blocked; it works on your own site and the iPhone app."; });
   };
   $("#cmNewId").onclick = function () {

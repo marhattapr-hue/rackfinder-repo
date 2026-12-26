@@ -1,4 +1,4 @@
-# UrbaNavi (formerly Rackfinder): put it on your iPhone
+# UrbaNavi: put it on your iPhone
 
 > New here, or setting up again as UrbaNavi? Start with **URBANAVI-SETUP.md**: it lists every step that worked, in order. This file has the details behind each step.
 
@@ -13,7 +13,7 @@ Pick one. All three give you an `https://` address, which Safari needs before it
 **Cloudflare Pages (recommended)**
 1. Make a free account at dash.cloudflare.com, then Workers & Pages, Create, Pages, Upload assets.
 2. Name the project, then drag this whole folder in (the files, not a zip). It has about 380 files. Every file is under the 25 MB limit Cloudflare Pages sets per file.
-3. Deploy. You get an address like `https://rackfinder-site.pages.dev`.
+3. Deploy. You get an address like `https://urbanavi.pages.dev`.
 
 **Netlify**: go to app.netlify.com/drop and drag the folder onto the page.
 
@@ -120,12 +120,12 @@ Tap the gauge button on the map, or **Speed** in the navigation bar, to turn it 
 
 Riders can move rack pins, set rack types, add racks, report missing ones, draw street layouts and add new paths, and share the bus or train they're on. Without a server these stay on each phone. To share them with everyone, set up a free Cloudflare Worker with a D1 database. You only paste files; nothing needs installing.
 
-1. **Make the database.** In the Cloudflare dashboard, go to **Storage & Databases > D1 SQL Database**, select **Create Database**, and name it `rackfinder-community`. Open it, select **Console**, paste everything in `tools/community-schema.sql`, and run it.
-2. **Make the Worker.** Go to **Workers & Pages > Create > Start with Hello World**, name it `rackfinder-community`, and select **Deploy**. Then **Edit code**, replace all of it with `tools/community-worker.js`, and select **Deploy** again.
-3. **Connect them.** On the Worker, open **Bindings** (or **Settings > Bindings**), select **Add binding > D1 database**, enter the variable name `DB`, and pick `rackfinder-community`.
-4. **Set a moderator key.** In **Settings > Variables and Secrets**, add a **Secret** named `ADMIN_KEY` with a long random value only you know. Optionally add a text variable `ORIGINS` with your site's exact address, starting with `https://` (for example `https://rackfinder-site.pages.dev`), so only your site can use the server. It must be a web address: anything else (a password, say) blocks the website from the server. Leave it out until the site is published.
+1. **Make the database.** In the Cloudflare dashboard, go to **Storage & Databases > D1 SQL Database**, select **Create Database**, and name it `urbanavi-community`. Open it, select **Console**, paste everything in `tools/community-schema.sql`, and run it.
+2. **Make the Worker.** Go to **Workers & Pages > Create > Start with Hello World**, name it `urbanavi-community`, and select **Deploy**. Then **Edit code**, replace all of it with `tools/community-worker.js`, and select **Deploy** again.
+3. **Connect them.** On the Worker, open **Bindings** (or **Settings > Bindings**), select **Add binding > D1 database**, enter the variable name `DB`, and pick `urbanavi-community`.
+4. **Set a moderator key.** In **Settings > Variables and Secrets**, add a **Secret** named `ADMIN_KEY` with a long random value only you know. Optionally add a text variable `ORIGINS` with your site's exact address, starting with `https://` (for example `https://urbanavi.pages.dev`), so only your site can use the server. It must be a web address: anything else (a password, say) blocks the website from the server. Leave it out until the site is published.
 5. **Clear old positions (optional).** In **Settings > Triggers**, add a Cron Trigger `*/10 * * * *`. The Worker also deletes old positions whenever someone shares one.
-6. **Turn it on in UrbaNavi.** Open the side panel, **Community > Community settings**, paste the Worker's address (`https://rackfinder-community.<you>.workers.dev`) and tap **Save and test**. On your own phone also paste the moderator key: you'll get **Approve** and **Reject** buttons. Everyone else's phone can get the address built in: in `index.html` search for `cm.url = s.url || ""` and put your address between the last two quotes.
+6. **Turn it on in UrbaNavi.** Open the side panel, **Community > Community settings**, paste the Worker's address (`https://urbanavi-community.<you>.workers.dev`) and tap **Save and test**. On your own phone also paste the moderator key: you'll get **Approve** and **Reject** buttons. Everyone else's phone can get the address built in: in `index.html` search for `cm.url = s.url || ""` and put your address between the last two quotes.
 
 **How review works.** A change shows at once for the person who sent it. It goes live for everyone, including in directions, when two other phones tap **Looks right** and confirmations outnumber reports, or when you approve it. Three reports that outnumber confirmations hide it. Each phone is limited to 40 changes and 300 votes a day. Phones are told apart only by a random ID, so a determined person with several phones could still confirm their own change: check new changes now and then with your moderator key.
 
@@ -208,7 +208,7 @@ The data comes from the official sources:
 
 `.github/workflows/refresh.yml` rebuilds everything once a month on GitHub (free for public repositories) and publishes straight to Cloudflare Pages:
 
-1. Create a free GitHub account and a **public** repository. Put the contents of `rackfinder-repo.zip` in it (GitHub Desktop is the easiest way: clone the empty repository, copy the files in, Commit, Push).
+1. Create a free GitHub account and a **public** repository. Put the contents of `the repo zip` in it (GitHub Desktop is the easiest way: clone the empty repository, copy the files in, Commit, Push).
 2. In Cloudflare: My Profile > API Tokens > Create Token > "Edit Cloudflare Workers" template, or a custom token with Account > Cloudflare Pages > Edit. Copy it. Your account ID is on the Workers & Pages overview page.
 3. In the GitHub repository: Settings > Secrets and variables > Actions:
    - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and optionally `MAPILLARY_TOKEN`.

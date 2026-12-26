@@ -26,7 +26,7 @@ MODES = [
      "bike": "Every Metrobus has a front rack that holds two bikes, at no extra charge. Wait for the bus to stop and for the driver to see you, load the bike, and tell the driver when you'll get off. If the front trough is full, use the rear trough. If both are full, wait for the next bus. Bikes up to 80 in long fit.",
      "src": "https://www.wmata.com/ride/guides/bikes/bikes-on-bus.html"},
     {"id": "local", "name": "Other local buses", "short": "Bus", "hw": [20, 30, 30, 40], "hrs": [5.5, 24], "wkd": [6, 24], "days": "daily", "speed": 8.0, "dwell": 18, "board": 45, "alight": 30,
-     "bike": "Rackfinder doesn't have checked bike rules for this operator (Ride On, TheBus, Fairfax Connector or ART), so it only uses these buses for walking trips.",
+     "bike": "UrbaNavi doesn't have checked bike rules for this operator (Ride On, TheBus, Fairfax Connector or ART), so it only uses these buses for walking trips.",
      "src": "", "bikeOk": False},
 ]
 MODES += [
@@ -43,7 +43,7 @@ MODES += [
 # Other cities: modes by route type. Frequencies are typical big-city values; bike rules aren't checked yet, so riders are told to check.
 GENERIC = CFG["id"] != "dc"
 if GENERIC:
-    _chk = "Bike rules for this city's transit aren't checked in Rackfinder yet. Most US systems carry bikes with limits (rush hours, crowded vehicles, racks on buses); check the operator's rules before you ride."
+    _chk = "Bike rules for this city's transit aren't checked in UrbaNavi yet. Most US systems carry bikes with limits (rush hours, crowded vehicles, racks on buses); check the operator's rules before you ride."
     MODES = [
         {"id": "rail", "name": "Subway and rapid transit", "short": "Subway", "hw": [5, 8, 10, 10], "hrs": [5, 25], "wkd": [6, 25], "days": "daily", "speed": 15.0, "dwell": 25, "board": 120, "alight": 90, "bike": _chk, "src": ""},
         {"id": "lrail", "name": "Light rail and streetcar", "short": "Light Rail", "hw": [10, 12, 15, 15], "hrs": [5, 24], "wkd": [6, 24], "days": "daily", "speed": 9.0, "dwell": 20, "board": 90, "alight": 60, "bike": _chk, "src": ""},

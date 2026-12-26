@@ -1,4 +1,4 @@
-# Rebuilds Rackfinder's data from the official sources once a month (and whenever you press "Run workflow"),
+# Rebuilds UrbaNavi's data from the official sources once a month (and whenever you press "Run workflow"),
 # then publishes the site to Cloudflare Pages. Free for public repositories on GitHub.
 # The repository holds the app and Washington's base data; every city's data is rebuilt fresh on each run and
 # goes straight to Cloudflare, so the repository stays small. A region whose build fails keeps last month's data
@@ -9,8 +9,8 @@
 #   MAPILLARY_TOKEN        optional: your Mapillary client token, for lane arrows from street photos
 # Repository variable (same page, Variables tab):
 #   PAGES_PROJECT          the name of your Cloudflare Pages project
-#   SITE_URL               your site's address, e.g. https://rackfinder.pages.dev
-name: Refresh Rackfinder data
+#   SITE_URL               your site's address, e.g. https://urbanavi.pages.dev
+name: Refresh UrbaNavi data
 on:
   schedule:
     - cron: "17 7 3 * *"        # 3rd of every month, 07:17 UTC
@@ -28,7 +28,7 @@ jobs:
         region: [dc, nyc, chicago, boston, philadelphia, sfbay, seattle, portland, losangeles, minneapolis, denver, pittsburgh]
     steps:
       - uses: actions/checkout@v4
-      - name: Install osmium
+      - name: Install osmium and numpy
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool python3-numpy
       - name: Build ${{ matrix.region }}
         env:

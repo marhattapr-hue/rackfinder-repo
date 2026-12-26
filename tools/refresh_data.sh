@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild every data file for Rackfinder (Washington and Baltimore region).
+# Rebuild every data file for UrbaNavi (Washington and Baltimore region).
 # Needs Python 3 with numpy (pip install numpy). Takes about 20 to 40 minutes and 4 GB of memory.
 #
 # Inputs you download first:
@@ -22,4 +22,4 @@ python3 -I build_base.py     "$OUT/region.osm.pbf" "$OUT/base.json"
 python3 -I build_transit.py  "$OUT/region.osm.pbf" "$OUT/network.json" "$OUT/transit.json"
 python3 -I tile_data.py      "$OUT/network.json" "$OUT/base.json" "$OUT"
 echo "Done. Copy racks.json lanes.json places.json base0.json transit.json and the tiles folder into the site,"
-echo "change VERSION in sw.js (for example rackfinder-v6), and upload the site folder again."
+echo "change VERSION in sw.js (for example urbanavi-v6), and upload the site folder again."

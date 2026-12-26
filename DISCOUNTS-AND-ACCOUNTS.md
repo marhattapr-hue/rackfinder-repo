@@ -22,7 +22,7 @@ Checked December 2026. Prices and programs change, so confirm on each official p
 - **The catch:** a waived account can only publish **free apps with no in-app purchases**. UrbaNavi is free with sponsors, which fits, but you couldn't add paid features later on that account.
 - **What you'd need:** the organization's legal name, an EIN, and a D-U-N-S number, which is free from Dun & Bradstreet through Apple's lookup tool. Allow about 5 business days for a new D-U-N-S number, then about 2 more days for Apple to receive it.
 - **Realistic routes for you:**
-  - **Partner with an organization.** A local bike advocacy nonprofit, a transportation planning nonprofit, a university lab or a city or county transportation department could publish UrbaNavi under its own developer account with a waiver. Your app's origins (RackSpotter was made for BikeArlington) make this a natural pitch.
+  - **Partner with an organization.** A local bike advocacy nonprofit, a transportation planning nonprofit, a university lab or a city or county transportation department could publish UrbaNavi under its own developer account with a waiver. UrbaNavi's bike parking and lane data make it a natural fit for them.
   - **Form a nonprofit** for UrbaNavi. This takes state incorporation plus IRS 501(c)(3) approval: months of work and filing fees that cost more than $99, so it's only worth it if you want a nonprofit anyway.
 - **Students:** if you're a student, the **Swift Student Challenge** (submissions February 8–28, 2027) gives each winner a free year of individual Apple Developer Program membership.
 - Apply at: developer.apple.com/support/fee-waiver

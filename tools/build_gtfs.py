@@ -23,7 +23,7 @@ X0, Y0, X1, Y1 = None, None, None, None
 def mx(lon): return math.radians(lon) * R
 def my(lat): return R * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
-_chk = "Bike rules for this city's transit aren't checked in Rackfinder yet. Most US systems carry bikes with limits (rush hours, crowded vehicles, racks on buses); check the operator's rules before you ride."
+_chk = "Bike rules for this city's transit aren't checked in UrbaNavi yet. Most US systems carry bikes with limits (rush hours, crowded vehicles, racks on buses); check the operator's rules before you ride."
 GEN_MODES = [
     {"id": "rail", "name": "Subway and rapid transit", "short": "Subway", "hw": [5, 8, 10, 10], "hrs": [5, 25], "wkd": [6, 25], "days": "daily", "speed": 15.0, "dwell": 25, "board": 120, "alight": 90, "bike": _chk, "src": ""},
     {"id": "lrail", "name": "Light rail and streetcar", "short": "Light Rail", "hw": [10, 12, 15, 15], "hrs": [5, 24], "wkd": [6, 24], "days": "daily", "speed": 9.0, "dwell": 20, "board": 90, "alight": 60, "bike": _chk, "src": ""},

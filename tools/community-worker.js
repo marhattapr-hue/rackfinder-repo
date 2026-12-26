@@ -1,5 +1,5 @@
 /*
- * UrbaNavi community server (formerly Rackfinder): a Cloudflare Worker with a D1 database.
+ * UrbaNavi community server: a Cloudflare Worker with a D1 database.
  *
  * It stores what riders suggest (rack moves, rack types, new racks,
  * street layouts, new paths) and the anonymous positions of riders who
@@ -21,7 +21,7 @@
  *   DB         a D1 database (run schema.sql in it once)
  *   ADMIN_KEY  a secret you choose (at least 16 characters), for approving and rejecting edits
  *   ORIGINS    optional: comma-separated sites allowed to call it,
- *              e.g. "https://rackfinder-site.pages.dev,https://urbanavi.app" (default: any)
+ *              e.g. "https://urbanavi.pages.dev,https://urbanavi.app" (default: any)
  */
 
 const KINDS = ["rack-move", "rack-type", "rack-new", "rack-gone", "street", "path"];
@@ -49,7 +49,7 @@ function json(req, env, body, status = 200) {
 const okId = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(s);
 const num = (v, a, b) => typeof v === "number" && isFinite(v) && v >= a && v <= b;
 
-// mercator meters of every Rackfinder region (Washington-Baltimore and the new cities), with some slack
+// mercator meters of every UrbaNavi region (Washington-Baltimore and the new cities), with some slack
 const REGIONS = [[-7957080, 5173992, -7874778, 5253155], [-9816115, 5087205, -9722682, 5192971], [-8708486, 4594803, -8473677, 4849679], [-11730810, 4780763, -11635151, 4874324], [-13233624, 3968590, -13104568, 4095896], [-10433938, 5570090, -10327147, 5657278], [-8291038, 4915942, -8182020, 5024969], [-8413490, 4824169, -8323396, 4906308], [-8947823, 4889634, -8863295, 4973520], [-13695599, 5664715, -13611072, 5744438], [-13654411, 6000777, -13577676, 6090332], [-13667770, 4454011, -13533148, 4599426]];
 const inRegion = (x, y) => REGIONS.some((b) => num(x, b[0], b[2]) && num(y, b[1], b[3]));
 

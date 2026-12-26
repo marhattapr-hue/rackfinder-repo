@@ -1,15 +1,15 @@
-/* Rackfinder live-data proxy for Cloudflare Workers (free plan).
+/* UrbaNavi live-data proxy for Cloudflare Workers (free plan).
    It adds your WMATA key on the server, so the key never ships in the website,
    and it answers with the CORS headers a browser needs.
 
    Set up (Cloudflare dashboard, no command line):
-   1. Workers & Pages > Create > Create Worker. Name it, for example rackfinder-live. Deploy.
+   1. Workers & Pages > Create > Create Worker. Name it, for example urbanavi-live. Deploy.
    2. Edit code: replace everything with this file. Deploy.
    3. Settings > Variables and Secrets > Add: type Secret, name WMATA_KEY, value = your WMATA Primary key. Deploy.
-   4. Optional: add a plain variable ALLOW_ORIGIN = your site's address (for example https://rackfinder.pages.dev)
+   4. Optional: add a plain variable ALLOW_ORIGIN = your site's address (for example https://urbanavi.pages.dev)
       so only your site can use the proxy.
-   5. In Rackfinder: Directions > Live arrivals > paste the worker's address
-      (https://rackfinder-live.<your-subdomain>.workers.dev) in the proxy box and leave the key box empty. */
+   5. In UrbaNavi: Directions > Live arrivals > paste the worker's address
+      (https://urbanavi-live.<your-subdomain>.workers.dev) in the proxy box and leave the key box empty. */
 const ALLOWED = /^\/(Rail\.svc|StationPrediction\.svc|Bus\.svc|NextBusService\.svc|Incidents\.svc|TrainPositions)\//;
 
 export default {

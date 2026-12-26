@@ -14,9 +14,4 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
-/*.json
-  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
-/tiles/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-/regions/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# Other data files use the Cloudflare default (always checked, sent again only if changed). The app keeps its own copy.

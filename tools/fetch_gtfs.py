@@ -23,7 +23,7 @@ def main(outdir):
     b = CFG["bbox"]; area = (b[2] - b[0]) * (b[3] - b[1])
     inc = set(CFG.get("gtfs_include", [])); exc = set(CFG.get("gtfs_exclude", []))
     print("catalog", CATALOG)
-    raw = urllib.request.urlopen(urllib.request.Request(CATALOG, headers={"User-Agent": "Rackfinder data build"}), timeout=120).read().decode("utf-8-sig")
+    raw = urllib.request.urlopen(urllib.request.Request(CATALOG, headers={"User-Agent": "UrbaNavi data build"}), timeout=120).read().decode("utf-8-sig")
     picked = []
     for row in csv.DictReader(io.StringIO(raw)):
         fid = row.get("id", "")
@@ -46,7 +46,7 @@ def main(outdir):
     for f in picked:
         dest = os.path.join(outdir, f["id"] + ".zip")
         try:
-            with urllib.request.urlopen(urllib.request.Request(f["url"], headers={"User-Agent": "Rackfinder data build"}), timeout=300) as r, open(dest, "wb") as fh:
+            with urllib.request.urlopen(urllib.request.Request(f["url"], headers={"User-Agent": "UrbaNavi data build"}), timeout=300) as r, open(dest, "wb") as fh:
                 fh.write(r.read())
             f["file"] = dest; got.append(f); print("  ok", f["id"], f["provider"], os.path.getsize(dest) // 1024, "KB")
         except Exception as e:

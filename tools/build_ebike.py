@@ -1,4 +1,4 @@
-"""E-bike extras for Rackfinder from OpenStreetMap: paths where e-bikes are not allowed (or explicitly allowed),
+"""E-bike extras for UrbaNavi from OpenStreetMap: paths where e-bikes are not allowed (or explicitly allowed),
 e-bike charging spots and bike shops. Output ebike.json:
  {"no":[[x,y,x,y,...],...], "yes":[...], "charge":[[x,y,name]], "shops":[[x,y,name,opening_hours]]}"""
 import json, math, sys

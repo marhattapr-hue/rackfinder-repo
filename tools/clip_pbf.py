@@ -1,4 +1,4 @@
-"""Clip and merge OSM .pbf extracts to the Rackfinder region, keeping only what the builders use.
+"""Clip and merge OSM .pbf extracts to the UrbaNavi region, keeping only what the builders use.
 
 Usage: python3 -I clip_pbf.py out.osm.pbf in1.osm.pbf [in2.osm.pbf ...]
 Region: Fredericksburg to north of Baltimore, Martinsburg WV to Annapolis (REGION below).
@@ -277,7 +277,7 @@ def main(out, *srcs):
     ids = np.concatenate(out_ids); lat = np.concatenate(out_lat); lon = np.concatenate(out_lon)
     ids, first = np.unique(ids, return_index=True); lat = lat[first]; lon = lon[first]
     with open(out, "wb") as fh:
-        hb = ld(4, b"OsmSchema-V0.6") + ld(4, b"DenseNodes") + ld(16, b"rackfinder clip_pbf")
+        hb = ld(4, b"OsmSchema-V0.6") + ld(4, b"DenseNodes") + ld(16, b"urbanavi clip_pbf")
         write_blob(fh, "OSMHeader", hb)
         write_nodes(fh, ids, lat, lon, out_tags)
         for t in (tmpw, tmpr):

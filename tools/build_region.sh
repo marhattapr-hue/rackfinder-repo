@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build Rackfinder's data for one region from OpenStreetMap extracts.
+# Build UrbaNavi's data for one region from OpenStreetMap extracts.
 # Usage:  bash build_region.sh <region-id> <osm1.pbf> [osm2.pbf ...]
 #   e.g.  bash build_region.sh chicago ~/Downloads/illinois-latest.osm.pbf
 # Region settings live in regions/<id>.json (bounding box, core city areas, downtown points).
